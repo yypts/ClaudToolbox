@@ -1,0 +1,38 @@
+# recon-tui 示例配置：复制到 ~/.recon-tui/config.yaml 后按需修改。
+# 仅限授权测试使用。
+
+rate:
+  max_rps: 5
+  per_host_rps: 5
+  max_total_requests: 10000
+  max_concurrency: 10
+  request_timeout: 10
+  max_depth: 3
+  user_agent: "recon-tui/0.1 (authorized-security-test)"
+
+# 字典覆盖；留空/删除则使用包内 rules/ 默认字典。
+# wordlist: "/home/user/wordlists/dirsearch_wordlist.txt"
+# extra_wordlist: "/home/user/wordlists/extra_dirs.txt"  # 仅内置降级模式追加
+# subdomain_wordlist: "/home/user/wordlists/subdomains_top5000.txt"
+
+# 用户规则覆盖目录（同名 YAML 优先于内置规则）；默认 ~/.recon-tui/rules
+rules_dir: "~/.recon-tui/rules"
+# 会话持久化目录；默认 ~/.recon-tui/sessions
+session_dir: "~/.recon-tui/sessions"
+
+# 外部工具路径覆盖（也可使用 RECON_TUI_<ADAPTER>_PATH 环境变量）。
+tool_paths:
+  dirsearch: "/usr/local/bin/dirsearch"
+  ffuf: "/usr/local/bin/ffuf"
+  subfinder: "/usr/local/bin/subfinder"
+  amass: "/usr/local/bin/amass"
+  httpx: "/usr/local/bin/httpx"
+  naabu: "/usr/local/bin/naabu"
+  whatweb: "/usr/local/bin/whatweb"
+  wafw00f: "/usr/local/bin/wafw00f"
+  gau: "/usr/local/bin/gau"
+  katana: "/usr/local/bin/katana"
+
+# 可选 DNS 解析器；留空使用系统配置。
+# nameservers: ["1.1.1.1", "8.8.8.8"]
+# port: 53

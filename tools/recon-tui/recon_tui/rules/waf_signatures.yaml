@@ -1,0 +1,84 @@
+# WAF 识别特征。仅用于判断 WAF 存在，不提供绕过、探测 payload 或规避方法。
+# headers/cookies 命中为强信号；body 需要至少两个独立特征或一个强特征。
+
+signatures:
+  - name: Cloudflare
+    headers:
+      CF-Ray: '.+'
+      Server: '(?i)cloudflare'
+      CF-Cache-Status: '.+'
+    cookies: ['__cf_bm', '__cfduid', 'cf_clearance']
+    body:
+      - '(?i)Attention Required! \| Cloudflare'
+      - '(?i)cloudflare-nginx'
+      - '(?i)cf-chl-'
+  - name: AWS WAF
+    headers:
+      X-Amzn-Waf-Action: '.+'
+    cookies: ['aws-waf-token']
+    body:
+      - '(?i)<title>403 Forbidden</title>[\s\S]{0,400}Request blocked'
+      - '(?i)Request blocked\.'
+  - name: Akamai
+    headers:
+      Server: '(?i)AkamaiGHost'
+      X-Akamai-Transformed: '.+'
+      X-Akamai-Request-ID: '.+'
+      Akamai-GRN: '.+'
+    cookies: ['ak_bmsc', 'bm_sz', 'AKA_A2']
+    body:
+      - '(?i)Reference #\d+\.[0-9a-f]+'
+      - '(?i)Access Denied[\s\S]{0,300}Akamai'
+  - name: Imperva
+    headers:
+      X-Iinfo: '.+'
+    cookies: ['incap_ses_', 'visid_incap_', 'nlbi_']
+    body:
+      - '(?i)Incapsula incident ID'
+      - '(?i)Request unsuccessful\. Incapsula incident'
+  - name: F5 BIG-IP ASM
+    headers:
+      X-WA-Info: '.+'
+    cookies: ['BIGipServer', 'TS[a-f0-9]{8}']
+    body:
+      - '(?i)The requested URL was rejected\. Please consult with your administrator'
+      - '(?i)Request Rejected[\s\S]{0,200}support ID'
+  - name: ModSecurity
+    headers:
+      X-ModSecurity: '.+'
+      Server: '(?i)ModSecurity'
+    body:
+      - '(?i)ModSecurity'
+      - '(?i)Reference #\d+'
+      - '(?i)Not Acceptable![\s\S]{0,200}ModSecurity'
+  - name: Sucuri
+    headers:
+      X-Sucuri-ID: '.+'
+      X-Sucuri-Cache: '.+'
+      Server: '(?i)Sucuri'
+    body:
+      - '(?i)Access Denied - Sucuri Website Firewall'
+      - '(?i)Sucuri WebSite Firewall'
+  - name: Fastly
+    headers:
+      X-Fastly-Request-ID: '.+'
+      Fastly-Debug-Digest: '.+'
+      X-Served-By: '(?i)cache-'
+    cookies: ['fastly']
+    body:
+      - '(?i)Fastly error: unknown domain'
+  - name: Barracuda
+    cookies: ['barra_counter_session', 'BNI_persistence']
+    body:
+      - '(?i)Barracuda'
+      - '(?i)barracuda_'
+  - name: FortiWeb
+    cookies: ['FORTIWAFSID']
+    body:
+      - '(?i)FortiWeb'
+      - '(?i)FortiGate'
+  - name: Alibaba Cloud WAF
+    cookies: ['acw_tc', 'acw_sc__v2']
+    body:
+      - '(?i)aliyun_waf'
+      - '(?i)errors.aliyun.com'

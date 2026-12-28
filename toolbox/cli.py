@@ -23,7 +23,7 @@ def _icon_path() -> str | None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="claud-toolbox",
-        description="ClaudToolbox：将 14 个离线安全测试工具统一到一个桌面工具箱中启动。",
+        description="ClaudToolbox：将 15 个离线安全测试工具统一到一个桌面工具箱中启动。",
     )
     parser.add_argument("--version", action="store_true", help="显示版本并退出")
     parser.add_argument("--list", action="store_true", help="列出内置工具并退出")

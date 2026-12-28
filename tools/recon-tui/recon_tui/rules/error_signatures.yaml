@@ -1,0 +1,33 @@
+# 错误页泄露特征。仅在已经返回的 4xx/5xx 响应体前 8KB 中匹配，不主动触发错误。
+# severity=high 的特征会让该条 error_leak 的严重度升至 high。
+types:
+  - id: stack_trace
+    label: 栈追踪
+    regex: >-
+      (?:Traceback \(most recent call last\)|Fatal error:|Whoops, looks like something went wrong|at\s+[\w.$<>\[\]]+\s*\([^)\n]{0,120}:\d+\))
+    severity: medium
+  - id: sql_error
+    label: SQL 错误
+    regex: >-
+      (?:SQL syntax[^<\n]{0,80}|mysql_fetch_[a-z]+|ORA-\d{5}|SQLSTATE\[[A-Z0-9]+\]|You have an error in your SQL syntax|SQLite3::|sqlite3\.OperationalError)
+    severity: high
+  - id: framework_debug
+    label: 框架调试页
+    regex: >-
+      (?:DEBUG\s*=\s*True|Django Debug|Whoops|Laravel|Symfony|Rails|Werkzeug Debugger|Flask Debug|Express.{0,40}error|Stack trace:)
+    severity: medium
+  - id: path_leak
+    label: 路径泄露
+    regex: >-
+      (?:/var/www/|/home/[A-Za-z0-9_.\-]+/|C:\\inetpub\\|/usr/local/|/opt/[A-Za-z0-9_.\-]+/|/srv/)
+    severity: high
+  - id: internal_host
+    label: 内部主机/IP 泄露
+    regex: >-
+      (?i)(?:\b(?:[a-z0-9\-]+\.)+(?:internal|corp|intranet|lan|local|localdomain)\b|\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b)
+    severity: medium
+  - id: db_detail
+    label: 数据库结构/凭据线索
+    regex: >-
+      (?i)(?:sqlite3\.OperationalError|psycopg2\.|SQLSTATE|mysql_|MongoError|password\s*=|db_password|connection string)
+    severity: high

@@ -48,7 +48,7 @@ def _preload_qt_glib() -> None:
 _preload_qt_glib()
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QGuiApplication, QKeySequence, QShortcut
+from PySide6.QtGui import QColor, QGuiApplication, QKeySequence, QPalette, QShortcut
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -109,6 +109,47 @@ def parse_scale(raw: str | None, minimum: float, maximum: float) -> float | None
     return max(minimum, min(maximum, value))
 
 
+def _apply_dark_palette(app: QApplication) -> None:
+    """Force a dark palette regardless of the desktop light/dark theme.
+
+    Widgets that are not covered by explicit QSS rules (scroll-area viewports,
+    popup menus, item views, tooltips, disabled text) otherwise inherit the
+    system light palette and render light-on-light or dark-on-dark.
+    """
+    palette = app.palette()
+    colors = (
+        (QPalette.ColorRole.Window, BG),
+        (QPalette.ColorRole.WindowText, TEXT),
+        (QPalette.ColorRole.Base, BG),
+        (QPalette.ColorRole.AlternateBase, PANEL),
+        (QPalette.ColorRole.ToolTipBase, CARD),
+        (QPalette.ColorRole.ToolTipText, TEXT),
+        (QPalette.ColorRole.Text, TEXT),
+        (QPalette.ColorRole.Button, PANEL),
+        (QPalette.ColorRole.ButtonText, TEXT),
+        (QPalette.ColorRole.BrightText, ERR),
+        (QPalette.ColorRole.Link, ACCENT),
+        (QPalette.ColorRole.Highlight, "#1d4ed8"),
+        (QPalette.ColorRole.HighlightedText, "#ffffff"),
+        (QPalette.ColorRole.PlaceholderText, MUTED),
+        (QPalette.ColorRole.Dark, BG),
+        (QPalette.ColorRole.Light, "#334155"),
+        (QPalette.ColorRole.Mid, BORDER),
+        (QPalette.ColorRole.Midlight, PANEL),
+        (QPalette.ColorRole.Shadow, "#020617"),
+    )
+    for role, color in colors:
+        palette.setColor(role, QColor(color))
+    for role in (
+        QPalette.ColorRole.Text,
+        QPalette.ColorRole.WindowText,
+        QPalette.ColorRole.ButtonText,
+        QPalette.ColorRole.PlaceholderText,
+    ):
+        palette.setColor(QPalette.ColorGroup.Disabled, role, QColor("#64748b"))
+    app.setPalette(palette)
+
+
 def ensure_qapp(app_name: str = "tool") -> QApplication:
     app = QApplication.instance()
     if app is not None:
@@ -124,14 +165,19 @@ def ensure_qapp(app_name: str = "tool") -> QApplication:
         pass
     app = QApplication([app_name])
     app.setStyle("Fusion")
+    _apply_dark_palette(app)
     return app
 
 
 def stylesheet(font_pt: float, accent: str = ACCENT, extra: str = "") -> str:
     return f"""
     QMainWindow, QDialog {{ background: {BG}; }}
-    QWidget {{ color: {TEXT}; font-size: {font_pt:.1f}pt; }}
+    QWidget {{ color: {TEXT}; font-size: {font_pt:.1f}pt; background: transparent; }}
     QToolTip {{ background: {CARD}; color: {TEXT}; border: 1px solid #334155; padding: 4px; }}
+    QMenuBar, QMenu, QStatusBar {{ background: {PANEL}; color: {TEXT}; }}
+    QStatusBar::item {{ border: none; }}
+    QMenu::item:selected {{ background: #1d4ed8; color: #ffffff; }}
+    QMenu::separator {{ height: 1px; background: {BORDER}; margin: 4px 8px; }}
     QFrame#panel {{ background: {PANEL}; border: 1px solid {BORDER}; border-radius: 8px; }}
     QFrame#detailsPanel {{ background: {PANEL}; border: 1px solid {BORDER}; border-radius: 6px; }}
     QGroupBox {{ border: 1px solid #2b3b57; border-radius: 6px; margin-top: 12px; padding-top: 10px; }}
@@ -163,13 +209,16 @@ def stylesheet(font_pt: float, accent: str = ACCENT, extra: str = "") -> str:
     QTableWidget::item {{ padding: 3px 6px; }}
     QTableWidget::item:selected {{ background: #1d4ed8; color: #ffffff; }}
     QHeaderView::section {{ background: {CARD}; color: {accent}; border: 1px solid {BORDER}; padding: 5px; font-weight: bold; }}
-    QTabWidget::pane {{ border: 1px solid {BORDER}; border-radius: 6px; top: -1px; }}
+    QTabWidget::pane {{ border: 1px solid {BORDER}; border-radius: 6px; top: -1px; background: {PANEL}; }}
     QTabBar::tab {{ background: {CARD}; padding: 5px 14px; border: 1px solid {BORDER}; border-bottom: none; border-top-left-radius: 5px; border-top-right-radius: 5px; }}
     QTabBar::tab:selected {{ background: #1d4ed8; color: #ffffff; }}
     QTabBar::tab:hover {{ background: #1e293b; }}
     QProgressBar {{ background: {CARD}; border: 1px solid #2b3b57; border-radius: 5px; text-align: center; height: 18px; }}
     QProgressBar::chunk {{ background: #2563eb; border-radius: 4px; }}
     QScrollArea {{ border: none; background: transparent; }}
+    QScrollArea > QWidget > QWidget {{ background: transparent; }}
+    QAbstractScrollArea::corner {{ background: {PANEL}; }}
+    QTableCornerButton::section {{ background: {CARD}; border: 1px solid {BORDER}; }}
     QScrollBar:vertical {{ background: {PANEL}; width: 10px; margin: 0; }}
     QScrollBar::handle:vertical {{ background: #334155; border-radius: 5px; min-height: 24px; }}
     QScrollBar::handle:vertical:hover {{ background: #475569; }}

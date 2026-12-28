@@ -1,0 +1,4 @@
+-r requirements.txt
+pyinstaller>=6.10
+dirsearch==0.4.3.post1
+setuptools<81

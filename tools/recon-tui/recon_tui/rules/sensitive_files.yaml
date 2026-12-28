@@ -1,0 +1,68 @@
+# 敏感文件/路径存在性探测列表（精简集合，不做大规模遍历）。
+# 仅探测存在性；命中后不下载/不解析内容，.env/.git 只记录“存在”。
+# severity: high（凭据/配置/VCS）/ medium（备份、调试接口、API 文档）/ low（文档）
+files:
+  - path: .git/HEAD
+    severity: high
+  - path: .git/config
+    severity: high
+  - path: .svn/entries
+    severity: high
+  - path: .hg/
+    severity: medium
+  - path: .env
+    severity: high
+  - path: .env.local
+    severity: high
+  - path: .env.production
+    severity: high
+  - path: config.json
+    severity: high
+  - path: config.php.bak
+    severity: medium
+  - path: index.php.bak
+    severity: medium
+  - path: index.php~
+    severity: medium
+  - path: web.zip
+    severity: medium
+  - path: backup.sql
+    severity: medium
+  - path: db.sql
+    severity: medium
+  - path: .idea/
+    severity: low
+  - path: .vscode/settings.json
+    severity: medium
+  - path: index.php.swp
+    severity: medium
+  - path: config.php.swp
+    severity: medium
+  - path: README.md
+    severity: low
+  - path: CHANGELOG.md
+    severity: low
+  - path: LICENSE
+    severity: low
+  - path: phpinfo.php
+    severity: medium
+  - path: debug
+    severity: medium
+  - path: __debug__
+    severity: medium
+  - path: actuator
+    severity: medium
+  - path: actuator/health
+    severity: medium
+  - path: swagger-ui.html
+    severity: medium
+  - path: api-docs
+    severity: medium
+  - path: graphql
+    severity: low
+  - path: .dockerignore
+    severity: low
+  - path: .gitlab-ci.yml
+    severity: medium
+  - path: Jenkinsfile
+    severity: medium

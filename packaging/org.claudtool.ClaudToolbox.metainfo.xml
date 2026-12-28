@@ -5,14 +5,19 @@
   <project_license>MIT</project_license>
   <name>ClaudToolbox</name>
   <summary>Unified Qt 6 toolbox for offline security-testing tools</summary>
-  <summary xml:lang="zh_CN">统一离线安全测试工具箱（14 个工具）</summary>
+  <summary xml:lang="zh_CN">统一离线安全测试工具箱（15 个工具）</summary>
   <description>
     <p>
-      ClaudToolbox is a single Qt 6 / PySide6 launcher that brings together fourteen
-      offline security-testing workbenches: binary analysis (algotrace, taint, vol3),
-      web payload construction (sqli, ManualSQLi, xss, ssti, ssrf, upload), heap
-      modeling, static audit, and command/payload chain builders (bash-evasiv, deser,
-      postexp).
+      ClaudToolbox is a single Qt 6 / PySide6 launcher that brings together fifteen
+      offline security-testing workbenches: web recon orchestration (recon),
+      binary analysis (algotrace, taint, vol3), web payload construction (sqli,
+      ManualSQLi, xss, ssti, ssrf, upload), heap modeling, static audit, and
+      command/payload chain builders (bash-evasiv, deser, postexp).
+    </p>
+    <p>
+      The bundled recon workbench ships a dirsearch helper for explicitly
+      authorised directory discovery and runs each tool in an isolated child
+      process.
     </p>
     <p>
       Every tool runs as an isolated child process and only assists with manually
@@ -34,6 +39,11 @@
   <url type="bugtracker">https://github.com/your-name/ClaudToolbox/issues</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.1.0" date="2026-12-28">
+      <description>
+        <p>Add recon-tui (Qt 6 port) with bundled dirsearch helper; force dark palette so light desktop themes no longer break readability.</p>
+      </description>
+    </release>
     <release version="1.0.0" date="2026-12-28">
       <description>
         <p>Initial unified toolbox release with 14 Qt 6 tools and Flatpak packaging.</p>

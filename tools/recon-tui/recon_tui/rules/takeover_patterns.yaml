@@ -1,0 +1,63 @@
+# 子域接管线索：仅当 CNAME 指向这些服务时给出低置信度提示，不自动访问目标。
+# 提示不证明存在接管，需要人工核实。
+patterns:
+  - pattern: '(?i)(?:^|\.)s3(?:[.-][a-z0-9-]+)?\.amazonaws\.com$'
+    service: AWS S3
+  - pattern: '(?i)\.s3-website[-.][a-z0-9-]+\.amazonaws\.com$'
+    service: AWS S3 Website
+  - pattern: '(?i)\.cloudfront\.net$'
+    service: Amazon CloudFront
+  - pattern: '(?i)\.herokuapp\.com$'
+    service: Heroku
+  - pattern: '(?i)\.herokudns\.com$'
+    service: Heroku
+  - pattern: '(?i)\.github\.io$'
+    service: GitHub Pages
+  - pattern: '(?i)\.githubusercontent\.com$'
+    service: GitHub
+  - pattern: '(?i)\.gitlab\.io$'
+    service: GitLab Pages
+  - pattern: '(?i)\.bitbucket\.io$'
+    service: Bitbucket
+  - pattern: '(?i)\.wordpress\.com$'
+    service: WordPress.com
+  - pattern: '(?i)\.azurewebsites\.net$'
+    service: Azure App Service
+  - pattern: '(?i)\.azureedge\.net$'
+    service: Azure CDN
+  - pattern: '(?i)\.trafficmanager\.net$'
+    service: Azure Traffic Manager
+  - pattern: '(?i)\.cloudapp\.azure\.com$'
+    service: Azure
+  - pattern: '(?i)\.readthedocs\.io$'
+    service: Read the Docs
+  - pattern: '(?i)\.readthedocs\.org$'
+    service: Read the Docs
+  - pattern: '(?i)\.surge\.sh$'
+    service: Surge
+  - pattern: '(?i)\.netlify\.app$'
+    service: Netlify
+  - pattern: '(?i)\.netlify\.com$'
+    service: Netlify
+  - pattern: '(?i)\.pages\.dev$'
+    service: Cloudflare Pages
+  - pattern: '(?i)\.vercel\.app$'
+    service: Vercel
+  - pattern: '(?i)\.onrender\.com$'
+    service: Render
+  - pattern: '(?i)\.fly\.dev$'
+    service: Fly.io
+  - pattern: '(?i)\.pantheonsite\.io$'
+    service: Pantheon
+  - pattern: '(?i)\.shopifypreview\.com$'
+    service: Shopify
+  - pattern: '(?i)\.myshopify\.com$'
+    service: Shopify
+  - pattern: '(?i)\.tumblr\.com$'
+    service: Tumblr
+  - pattern: '(?i)\.ghost\.io$'
+    service: Ghost
+  - pattern: '(?i)\.fastly\.net$'
+    service: Fastly
+  - pattern: '(?i)\.zendesk\.com$'
+    service: Zendesk

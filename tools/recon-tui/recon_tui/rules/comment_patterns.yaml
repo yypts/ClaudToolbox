@@ -1,0 +1,33 @@
+# HTML 注释分类规则。按顺序匹配，命中即停止；凭据类会先由密钥/敏感规则检查。
+# type 与 confidence 对应 Finding.category / confidence。
+rules:
+  - type: dev_marker
+    label: 开发者标记
+    regex: >-
+      (?i)\b(?:TODO|FIXME|HACK|XXX|DEBUG)\b
+    confidence: medium
+  - type: sensitive_pattern
+    label: 开发者身份线索
+    regex: >-
+      (?i)(?:[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}|(?<!\d)1[3-9]\d{9}(?!\d)|(?:skype|telegram|wechat|qq|im)\s*[:=]\s*[A-Za-z0-9_\-]+)
+    confidence: medium
+  - type: page_comment
+    label: 被注释的代码
+    regex: >-
+      (?i)<\s*/?\s*(?:script|form|a|div|input|iframe|link|style)\b|function\s*\(|=>|var\s+\w+\s*=|const\s+\w+\s*=
+    confidence: high
+  - type: page_comment
+    label: 路径/URL/端点线索
+    regex: >-
+      (?i)(?:https?://|/api/|/admin|/internal|/uploads?/|/backup|/debug|/v\d+/|\.(?:json|xml|php|aspx?|jsp)\b)
+    confidence: medium
+  - type: page_comment
+    label: 版本/构建信息
+    regex: >-
+      (?i)\b(?:build|version|v\d+\.\d+(?:\.\d+)?|release|revision|author|created|date|20\d{2}-\d{2}-\d{2})\b
+    confidence: medium
+  - type: page_comment
+    label: 一般注释
+    regex: >-
+      [\s\S]+
+    confidence: low

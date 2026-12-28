@@ -32,4 +32,10 @@ def build_command(spec: ToolSpec, extra_args: list[str] | None = None) -> tuple[
     env["PYTHONPATH"] = os.pathsep.join(python_paths)
     env["PYTHONUNBUFFERED"] = "1"
     env["CLAUD_TOOLBOX"] = "1"
+    # Make console scripts installed in the unified venv (e.g. dirsearch) visible
+    # to tools such as recon-tui, and tell bundled helper launchers which Python
+    # to use.
+    bin_dir = str(Path(sys.executable).parent)
+    env["PATH"] = bin_dir + (os.pathsep + env["PATH"] if env.get("PATH") else "")
+    env.setdefault("RECON_TUI_PYTHON", sys.executable)
     return argv, cwd, env

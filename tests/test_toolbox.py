@@ -15,12 +15,12 @@ from toolbox.cli import main as cli_main  # noqa: E402
 from toolbox.runner import build_command  # noqa: E402
 
 
-def test_catalog_has_fourteen_tools_with_sources():
-    assert len(TOOLS) == 14
+def test_catalog_has_fifteen_tools_with_sources():
+    assert len(TOOLS) == 15
     ids = [spec.id for spec in TOOLS]
-    assert len(set(ids)) == 14
+    assert len(set(ids)) == 15
     dirs = [spec.directory for spec in TOOLS]
-    assert len(set(dirs)) == 14
+    assert len(set(dirs)) == 15
     for spec in TOOLS:
         assert (tools_root() / spec.directory).is_dir(), spec.directory
         assert find_tool(spec.id) is spec
@@ -78,14 +78,14 @@ def test_launcher_window_and_search():
     icon = root / "icon" / "hicolor" / "256x256" / "apps" / "org.claudtool.ClaudToolbox.png"
     window = MainWindow(str(icon) if icon.is_file() else None)
     try:
-        assert len(window._cards) == 14
-        assert window.grid.count() == 14
+        assert len(window._cards) == 15
+        assert window.grid.count() == 15
         window.search.setText("sqli")
         assert window.grid.count() == 2
         window.search.setText("不存在的关键字")
         assert window.grid.count() == 1  # empty-state label
         window.search.setText("")
-        assert window.grid.count() == 14
+        assert window.grid.count() == 15
     finally:
         window.close()
         app.processEvents()

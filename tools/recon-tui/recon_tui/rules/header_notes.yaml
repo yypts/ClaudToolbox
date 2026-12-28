@@ -1,0 +1,46 @@
+# 响应头备注规则。Set-Cookie 只采集属性，不采集/不保存值。
+custom_x_exclude:
+  - x-frame-options
+  - x-content-type-options
+  - x-xss-protection
+  - x-permitted-cross-domain-policies
+  - x-csrf-token
+  - x-ua-compatible
+  - x-request-id
+  - x-cache
+  - x-served-by
+  - x-backend
+  - x-debug
+  - x-env
+  - x-node
+  - x-powered-by
+  - x-aspnet-version
+  - x-aspnetmvc-version
+  - x-generator
+architecture_headers:
+  - via
+  - x-cache
+  - x-served-by
+  - x-backend
+  - x-request-id
+  - x-amz-cf-id
+  - x-fastly-request-id
+  - x-akamai-request-id
+  - x-varnish
+debug_headers:
+  - x-debug
+  - x-env
+  - x-node
+  - x-powered-by
+framework_version_headers:
+  - x-aspnet-version
+  - x-aspnetmvc-version
+  - x-generator
+  - x-drupal-cache
+  - x-drupal-dynamic-cache
+security_headers:
+  - strict-transport-security
+  - content-security-policy
+  - content-security-policy-report-only
+  - access-control-allow-origin
+  - set-cookie

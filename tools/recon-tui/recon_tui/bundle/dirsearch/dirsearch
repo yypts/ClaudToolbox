@@ -1,0 +1,6 @@
+#!/bin/sh
+# 随包分发的 dirsearch 启动器：使用环境中已安装的 dirsearch Python 包。
+# 打包（PyInstaller）时会用单文件可执行程序替换本脚本；源码/Flatpak 运行使用本脚本。
+set -eu
+PY="${RECON_TUI_PYTHON:-python3}"
+exec "$PY" -c 'import sys; from dirsearch.dirsearch import main; sys.argv[0] = "dirsearch"; main()' "$@"

@@ -1,0 +1,21 @@
+# 开发者残留标记与调试开关。纯文本匹配，不执行 JS。
+markers:
+  - TODO
+  - FIXME
+  - HACK
+  - XXX
+  - DEBUG
+  - NOTE
+  - BUG
+marker_regex: >-
+  \b(TODO|FIXME|HACK|XXX|DEBUG|NOTE|BUG)\b
+console_regex: >-
+  console\s*\.\s*(log|debug|warn|error)\s*\(([^)\n]{0,240})\)
+debug_flag_regex: >-
+  (?i)\b(DEBUG|DEV_MODE|DEVELOPMENT|IS_DEBUG|DEV|isProduction|production)\b\s*[:=]\s*(true|false)
+# 调试开关的“危险”取值：DEBUG/DEV_MODE=true、isProduction=false。
+debug_flag_truthy: true
+debug_flag_falsy_keys:
+  - isProduction
+  - is_production
+  - production

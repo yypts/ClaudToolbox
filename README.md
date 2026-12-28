@@ -6,14 +6,14 @@
 
 **统一离线安全测试工具箱 · Qt 6 / PySide6 桌面应用**
 
-将 14 个安全测试工具整合到一个桌面启动器中：每个工具都在独立子进程里运行，
+将 15 个安全测试工具整合到一个桌面启动器中：每个工具都在独立子进程里运行，
 界面风格一致，支持系统 DPI 同步与字体缩放。仅用于**已获明确授权的安全测试、教学与实验环境**。
 
 </div>
 
 ## 功能特性
 
-- **统一启动器**：卡片式工具面板，按分类展示 14 个工具，支持关键字搜索、启动/停止与运行状态显示。
+- **统一启动器**：卡片式工具面板，按分类展示 15 个工具，支持关键字搜索、启动/停止与运行状态显示。
 - **进程隔离**：每个工具以独立子进程启动，互不影响；关闭工具箱会自动结束仍在运行的工具。
 - **文件类工具快捷入口**：`taint` 与 `vol3` 启动时自动弹出文件选择框（二进制 / 内存镜像），并附带正确参数启动。
 - **统一界面体验**：所有工具均为 Qt 6 / PySide6 GUI，支持：
@@ -24,10 +24,11 @@
 - **完整离线/可控**：除 `ManualSQLi` 在人工确认授权后手动发送请求外，其余工具不联网、不扫描、不执行目标。
 - **一键打包**：提供 Flatpak manifest 与构建脚本，附带多尺寸应用图标与 `.desktop` / AppStream 元数据。
 
-## 内置工具（14 个）
+## 内置工具（15 个）
 
 | 分类 | 工具 id | 名称 | 用途 |
 | --- | --- | --- | --- |
+| 信息侦察 | `recon` | recon | 授权 Web 信息侦察编排与证据聚合（被动/DNS/主动探测、指纹、目录发现、JS 分析与报告导出） |
 | 二进制分析 | `algotrace` | algotrace | ELF / PE / Mach-O 二进制静态变换链追踪、算法指纹识别与 Python 骨架生成 |
 | 二进制分析 | `taint` | taint | 二进制静态污点传播与可控性分析（启动时选择二进制文件） |
 | 二进制分析 | `vol3` | vol3 | 离线内存镜像分析，Volatility 3 API + 内置 Volatility 2 standalone（启动时选择镜像） |
@@ -49,7 +50,7 @@
 ClaudToolbox/
 ├── launcher.py                 # 顶层启动脚本（源码运行 / Flatpak 共用）
 ├── pyproject.toml              # 项目元数据与 claud-toolbox 命令入口
-├── requirements.txt            # 统一依赖（覆盖全部 14 个工具）
+├── requirements.txt            # 统一依赖（覆盖全部 15 个工具）
 ├── LICENSE                     # MIT
 ├── icon/
 │   ├── claud-toolbox.svg       # 矢量图标源文件
@@ -62,14 +63,20 @@ ClaudToolbox/
 │   └── build-flatpak.sh                         # 一键构建/安装脚本
 ├── toolbox/
 │   ├── cli.py                  # CLI 入口：启动器 / --list / --check / --tool
-│   ├── catalog.py              # 14 个工具元数据
+│   ├── catalog.py              # 15 个工具元数据
 │   ├── runner.py               # 子进程命令与环境构造
 │   ├── launcher.py             # Qt 6 工具箱主窗口
-│   └── qt_support.py           # 共享 Qt 辅助（glib 预加载、字体缩放、样式）
-├── tools/                      # 14 个工具的完整源码（保留各自测试与文档）
+│   └── qt_support.py           # 共享 Qt 辅助（glib 预加载、深色调色板、字体缩放、样式）
+├── tools/                      # 15 个工具的完整源码（保留各自测试与文档）
 ├── _qtlibs/                    # 共享 Qt/glib 预加载库
 └── tests/                      # 工具箱自身测试
 ```
+
+> **recon-tui 自带工具**：`requirements.txt` 会安装固定版本 `dirsearch==0.4.3.post1`
+>（以及其依赖的 `setuptools<81`）。`tools/recon-tui/recon_tui/bundle/dirsearch/dirsearch`
+> 提供随包启动脚本，`runner.py` 会把统一 venv 的 `bin` 加入子进程 `PATH` 并设置
+> `RECON_TUI_PYTHON`，因此目录发现默认即可使用 dirsearch；PyInstaller 打包时
+> `scripts/build.sh` 会把它替换为嵌入的单文件可执行程序。
 
 ## 快速开始（源码运行）
 
@@ -91,7 +98,7 @@ python3 -m venv .venv
 ### 命令行选项
 
 ```bash
-.venv/bin/python -m toolbox --list          # 列出 14 个工具
+.venv/bin/python -m toolbox --list          # 列出 15 个工具
 .venv/bin/python -m toolbox --check         # 校验工具目录与 PySide6 依赖
 .venv/bin/python -m toolbox --version
 .venv/bin/python -m toolbox --tool heap     # 直接启动指定工具（绕过启动器窗口）
@@ -122,8 +129,9 @@ cd tools/heap-tui && PYTHONPATH=. ../../.venv/bin/python -m pytest
 仓库已包含完整 Flatpak 配方：
 
 - `packaging/org.claudtool.ClaudToolbox.yaml`：基于 `org.freedesktop.Platform/Sdk 24.08`，
-  构建阶段通过 pip 安装统一依赖到 `/app/lib/claud-toolbox/site-packages`，
-  安装启动器、14 个工具源码、`_qtlibs`、图标、desktop 文件与 AppStream 元数据。
+  构建阶段通过 pip 安装统一依赖（含 recon 所需的 dnspython / cryptography / dirsearch）到
+  `/app/lib/claud-toolbox/site-packages`，
+  安装启动器、15 个工具源码、`_qtlibs`、图标、desktop 文件与 AppStream 元数据。
 - `packaging/build-flatpak.sh`：自动添加 flathub、安装运行库/SDK、构建并安装到 `--user`。
 - 沙箱权限：Wayland/X11 显示、共享内存、GPU（`--device=dri`）、家目录文件访问，
   以及 `--share=network`（仅 `ManualSQLi` 手动发送已授权请求需要）。

@@ -31,6 +31,15 @@ class ToolSpec:
 
 TOOLS: tuple[ToolSpec, ...] = (
     ToolSpec(
+        id="recon",
+        name="recon",
+        category="信息侦察",
+        description="授权 Web 信息侦察编排与证据聚合：被动/DNS/主动探测、指纹、目录发现（内置 dirsearch）、JS 分析与报告导出。",
+        directory="recon-tui",
+        module="recon_tui",
+        accent="#38bdf8",
+    ),
+    ToolSpec(
         id="algotrace",
         name="algotrace",
         category="二进制分析",
@@ -165,7 +174,7 @@ TOOLS: tuple[ToolSpec, ...] = (
     ),
 )
 
-CATEGORY_ORDER = ["二进制分析", "Web 安全", "漏洞利用", "代码审计", "命令构造"]
+CATEGORY_ORDER = ["信息侦察", "二进制分析", "Web 安全", "漏洞利用", "代码审计", "命令构造"]
 
 
 def tools_root() -> Path:

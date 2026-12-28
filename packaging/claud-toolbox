@@ -4,4 +4,5 @@ set -eu
 DIR=/app/lib/claud-toolbox
 export PYTHONPATH="$DIR:$DIR/site-packages${PYTHONPATH:+:$PYTHONPATH}"
 export CLAUD_TOOLBOX_TOOLS="$DIR/tools"
+export RECON_TUI_PYTHON=/usr/bin/python3
 exec /usr/bin/python3 "$DIR/launcher.py" "$@"
