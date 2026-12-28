@@ -98,22 +98,20 @@ def test_launcher_starts_and_stops_a_tool():
     app = ensure_qapp("ClaudToolboxTest")
     window = MainWindow(None)
     try:
-        # smoke-test a headless tool entry via direct QProcess launch plumbing
-        spec = find_tool("heap")
+        # smoke-test a tool entry point through the same argv/cwd/env plumbing
+        spec = find_tool("sqli")
         argv, cwd, env = build_command(spec)
-        proc = subprocess.Popen(
+        proc = subprocess.run(
             [*argv, "--version"],
             cwd=str(cwd),
             env=env,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
+            timeout=20,
         )
-        try:
-            proc.communicate(timeout=20)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-        assert proc.returncode in (0, 1)
+        assert proc.returncode == 0, proc.stdout
+        assert "sqli-tui" in proc.stdout
     finally:
         window.close()
         app.processEvents()
