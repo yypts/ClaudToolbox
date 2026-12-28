@@ -4,7 +4,8 @@
 rate:
   max_rps: 5
   per_host_rps: 5
-  max_total_requests: 10000
+  # 0 = 不限制请求总数；填写正整数时按预算上限执行
+  max_total_requests: 0
   max_concurrency: 10
   request_timeout: 10
   max_depth: 3
@@ -21,8 +22,9 @@ rules_dir: "~/.recon-tui/rules"
 session_dir: "~/.recon-tui/sessions"
 
 # 外部工具路径覆盖（也可使用 RECON_TUI_<ADAPTER>_PATH 环境变量）。
+# 留空/注释时优先使用环境中已安装或包内内置的 dirsearch。
 tool_paths:
-  dirsearch: "/usr/local/bin/dirsearch"
+  # dirsearch: "/usr/local/bin/dirsearch"
   ffuf: "/usr/local/bin/ffuf"
   subfinder: "/usr/local/bin/subfinder"
   amass: "/usr/local/bin/amass"

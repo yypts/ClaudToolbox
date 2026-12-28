@@ -654,6 +654,8 @@ def test_dirsearch_default_end_to_end(tmp_path, target_server):
     cmd = commands[0][1]
     assert "-u" in cmd and target_server.base_url in cmd
     assert "-w" in cmd and str(wordlist) in cmd
+    # 不再用 -e 追加扩展名（会让默认字典请求量膨胀约 18 倍并导致超时）。
+    assert "-e" not in cmd
     assert "--format=json" in cmd or ("-O" in cmd and "json" in cmd)
     assert any(part.startswith("--max-rate=") for part in cmd)
     assert any(part.startswith("--timeout=") for part in cmd)

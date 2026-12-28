@@ -35,11 +35,21 @@ class BudgetReservation:
 
 
 class RequestBudget:
-    def __init__(self, max_total: int = 10000):
-        self._limit = max(1, int(max_total))
+    """请求预算；limit <= 0 表示不限制请求总数（0 = 无限制）。"""
+
+    UNLIMITED = 0
+    _UNLIMITED_REMAINING = 10**18
+
+    def __init__(self, max_total: int = 0):
+        self._limit = max(0, int(max_total))
         self._used = 0
         self._lock = threading.RLock()
         self._high_water_warned = False
+
+    @property
+    def unlimited(self) -> bool:
+        with self._lock:
+            return self._limit <= 0
 
     @property
     def limit(self) -> int:
@@ -54,6 +64,8 @@ class RequestBudget:
     @property
     def remaining(self) -> int:
         with self._lock:
+            if self._limit <= 0:
+                return self._UNLIMITED_REMAINING
             return max(0, self._limit - self._used)
 
     def snapshot(self) -> tuple[int, int]:
@@ -62,17 +74,18 @@ class RequestBudget:
 
     def set_limit(self, max_total: int) -> None:
         with self._lock:
-            self._limit = max(1, int(max_total))
+            self._limit = max(0, int(max_total))
 
     def increase(self, additional: int) -> int:
         with self._lock:
-            self._limit += max(0, int(additional))
+            if self._limit > 0:
+                self._limit += max(0, int(additional))
             return self._limit
 
     def reserve(self, count: int) -> BudgetReservation:
         count = max(0, int(count))
         with self._lock:
-            if self._used + count > self._limit:
+            if self._limit > 0 and self._used + count > self._limit:
                 raise BudgetExceeded(self._limit, self._used, count)
             self._used += count
         return BudgetReservation(self, count)
@@ -80,14 +93,14 @@ class RequestBudget:
     def consume(self, count: int = 1) -> None:
         count = max(0, int(count))
         with self._lock:
-            if self._used + count > self._limit:
+            if self._limit > 0 and self._used + count > self._limit:
                 raise BudgetExceeded(self._limit, self._used, count)
             self._used += count
 
     def _settle(self, reserved: int, actual: int) -> None:
         with self._lock:
             delta = actual - reserved
-            if delta > 0 and self._used + delta > self._limit:
+            if self._limit > 0 and delta > 0 and self._used + delta > self._limit:
                 # 实际请求数超出预扣且预算不足：仍记录实际用量，交由 UI 提示。
                 self._used = max(self._used, self._limit)
                 return
@@ -99,10 +112,15 @@ class RequestBudget:
 
     def restore_used(self, used: int) -> None:
         with self._lock:
-            self._used = max(0, min(int(used), self._limit))
+            if self._limit <= 0:
+                self._used = max(0, int(used))
+            else:
+                self._used = max(0, min(int(used), self._limit))
 
     def near_limit(self, threshold: float = 0.95) -> bool:
         with self._lock:
+            if self._limit <= 0:
+                return False
             return self._used >= self._limit * threshold
 
 

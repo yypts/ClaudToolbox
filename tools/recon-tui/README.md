@@ -127,8 +127,9 @@
    - `dirsearch`/`ffuf` 的 `-u` 目标 URL 在构造命令前校验；解析结果 URL 再次校验；外部增强工具结果若越界则不生成 Finding。
 3. **速率与预算**
    - `RateLimiter`：全局 + 按主机令牌桶，支持并发信号量（DNS 上限 20）、取消事件、最近速率统计；超预算抛 `BudgetExceeded`。
+   - `max_total_requests` 默认为 `0`，表示**不限制请求总数**（不再有 10000 上限）；填写正整数时才启用请求预算与超限暂停/追加流程。
    - 外部工具：`--max-rate` / `-rate` 来自 `min(per_host_rps, max_rps)`；线程/并发来自 `max_concurrency`。
-   - `dirsearch` 调用前按字典有效行数预扣 `RequestBudget`；预算不足拒绝执行并提示“预计请求数超出预算上限”；执行后按实际请求数结算。
+   - `dirsearch` 调用前按字典有效行数预扣 `RequestBudget`（仅在启用预算上限时）；执行后按实际请求数结算。默认只按字典逐条请求，不再叠加 `-e` 扩展名膨胀，避免默认速率下长时间超时。
    - 内置模块在预算耗尽时暂停并让 UI 询问“已达请求预算上限，是否继续？”；拒绝则中止阶段，已完成发现保留；同意则追加预算并跳过已完成项恢复。
 4. **非破坏性**
    - 仅允许 `GET`/`HEAD`；`HttpClient` 拒绝其他 HTTP 方法。不发送 POST/PUT/DELETE/PATCH，不提交表单，不携带认证头，不发送漏洞 payload。
@@ -201,7 +202,8 @@ recon-tui [--config PATH] [--resume] [--fallback-dir] [--version]
 rate:
   max_rps: 5
   per_host_rps: 5
-  max_total_requests: 10000
+  # 0 = 不限制请求总数（默认）；填写正整数则视为请求预算上限
+  max_total_requests: 0
   max_concurrency: 10
   request_timeout: 10
   max_depth: 3

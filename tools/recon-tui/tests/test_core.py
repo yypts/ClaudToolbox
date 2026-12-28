@@ -100,6 +100,25 @@ def test_rate_limiter_budget_and_cancel():
         limiter2.acquire("example.com")
 
 
+def test_budget_default_is_unlimited():
+    cfg = RateConfig()
+    assert cfg.max_total_requests == 0
+    assert cfg.validate().max_total_requests == 0
+    budget = RequestBudget(cfg.max_total_requests)
+    assert budget.unlimited and budget.limit == 0
+    reservation = budget.reserve(50_000)
+    budget.consume(20_000)
+    reservation.settle(12_000)
+    assert budget.used == 32_000
+    assert budget.remaining > 1_000_000
+    assert not budget.near_limit()
+    # Validate no longer caps at 10_000_000.
+    big = RateConfig(max_total_requests=50_000_000).validate()
+    assert big.max_total_requests == 50_000_000
+    budget.set_limit(0)
+    assert budget.unlimited
+
+
 def test_http_client_redacts_set_cookie_and_blocks_out_of_scope_redirect(tmp_path, target_server):
     engine, _ = build_engine(
         tmp_path,

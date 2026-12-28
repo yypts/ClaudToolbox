@@ -194,6 +194,10 @@ def _human_elapsed(seconds: float) -> str:
     return f"{seconds // 60}m{seconds % 60:02d}s"
 
 
+def _budget_limit_text(limit: int) -> str:
+    return "无限制" if int(limit) <= 0 else str(limit)
+
+
 class _Text:
     """轻量文本缓冲，兼容原 Rich Text 的 append 用法。"""
 
@@ -761,7 +765,7 @@ class ReconGuiApp(QMainWindow):
         rate_fields = [
             ("max_rps", "rate-max-rps", "5"),
             ("per_host_rps", "rate-per-host", "5"),
-            ("max_total_requests", "rate-max-total", "10000"),
+            ("max_total_requests（0=无限制）", "rate-max-total", "0"),
             ("max_concurrency", "rate-max-concurrency", "10"),
             ("request_timeout(s)", "rate-timeout", "10"),
             ("max_depth", "rate-max-depth", "3"),
@@ -1361,7 +1365,7 @@ class ReconGuiApp(QMainWindow):
                 target_label += f" ({domain})"
             head = f"recon-tui │ 目标: {target_label} │ 范围: {scope} │ 阶段: {current}"
         head += (
-            f" │ 速率: {rps:.1f} req/s · 预算: {used}/{limit} │ "
+            f" │ 速率: {rps:.1f} req/s · 预算: {used}/{_budget_limit_text(limit)} │ "
             f"备注提取: {notes_count} / 敏感模式: {sens_count} / 错误页泄露: {err_count}{mode_text}"
         )
         line.update(head)
@@ -1398,7 +1402,7 @@ class ReconGuiApp(QMainWindow):
         elapsed = _human_elapsed(time.monotonic() - self._stage_started) if self._stage_running and self._stage_started else "-"
         text = (
             f"阶段: {stage} │ 选中: {selected_text} │ "
-            f"速率: {self.engine.limiter.recent_rps():.1f} req/s · {used}/{limit} │ "
+            f"速率: {self.engine.limiter.recent_rps():.1f} req/s · {used}/{_budget_limit_text(limit)} │ "
             f"blocked: {len(self.engine.scope.blocked)} │ {'运行 ' + elapsed if self._stage_running else '空闲'} │ "
             f"最近: {_one_line(self._last_action, 80)}"
         )
@@ -1486,7 +1490,7 @@ class ReconGuiApp(QMainWindow):
         self._budget_increment = max(1, rate.max_total_requests)
         self._load_rate_fields()
         self.engine.persist()
-        self._last_action = f"速率配置已应用: max_rps={rate.max_rps}, per_host={rate.per_host_rps}, 预算={rate.max_total_requests}"
+        self._last_action = f"速率配置已应用: max_rps={rate.max_rps}, per_host={rate.per_host_rps}, 预算={_budget_limit_text(rate.max_total_requests)}"
         self._refresh_all()
         self.notify("速率与预算配置已应用")
 
@@ -1966,15 +1970,19 @@ class ReconGuiApp(QMainWindow):
             return
         est = self.engine.estimate_requests(stage)
         used, limit = self.engine.budget.snapshot()
-        remaining = max(0, limit - used)
+        remaining = max(0, limit - used) if limit > 0 else None
+        if remaining is not None:
+            budget_line = f"当前预算: 已用 {used}/{limit}，剩余 {remaining}\n"
+        else:
+            budget_line = f"当前预算: 已用 {used}/无限制\n"
         body = (
             f"阶段: {STAGE_LABELS.get(stage, stage)}\n"
             f"目标: {target.name or target.primary_domain} ({target.primary_domain})\n"
             f"范围: {target.scope_summary()}\n\n"
             f"预计请求数: {est.get('requests', 0)}（{est.get('detail', '')}）\n"
-            f"当前预算: 已用 {used}/{limit}，剩余 {remaining}\n"
+            f"{budget_line}"
         )
-        if est.get("requests", 0) > remaining:
+        if remaining is not None and est.get("requests", 0) > remaining:
             body += "\n注意：预计请求数超过当前剩余预算，执行中可能在预算上限暂停并询问是否继续。\n"
         if stage == "notes" and self.engine.options.get("sensitive_file_probe"):
             body += "\n敏感文件探测已勾选：阶段内会先显示路径列表并再次要求确认；未确认不发出探测请求。\n"

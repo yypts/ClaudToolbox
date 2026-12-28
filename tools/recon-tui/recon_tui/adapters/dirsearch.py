@@ -10,7 +10,6 @@ from ..core.config import AppConfig
 from ..core.model import Finding
 from .base import AdapterCommand, AdapterParseError, AdapterRequest, ReconAdapter
 
-_EXTENSIONS = "php,asp,aspx,jsp,html,htm,js,json,txt,bak,old,zip,tar,gz,sql,env,ini,conf,config,xml,yml,yaml"
 _PROGRESS_RE = re.compile(r"\]\s+\d+%\s+(\d+)/(\d+)")
 
 
@@ -71,8 +70,6 @@ class DirsearchAdapter(ReconAdapter):
             binary,
             "-u",
             request.base_url,
-            "-e",
-            _EXTENSIONS,
             "-w",
             str(request.wordlist),
         ]

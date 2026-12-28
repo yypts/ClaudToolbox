@@ -237,7 +237,8 @@ class Finding:
 class RateConfig:
     max_rps: int = 5
     max_concurrency: int = 10
-    max_total_requests: int = 10000
+    # 0 表示不限制请求总数（默认不再设置 10000 上限）
+    max_total_requests: int = 0
     per_host_rps: int = 5
     request_timeout: int = 10
     max_depth: int = 3
@@ -247,7 +248,7 @@ class RateConfig:
         self.max_rps = max(1, min(int(self.max_rps), 1000))
         self.per_host_rps = max(1, min(int(self.per_host_rps), 1000))
         self.max_concurrency = max(1, min(int(self.max_concurrency), 64))
-        self.max_total_requests = max(1, min(int(self.max_total_requests), 10_000_000))
+        self.max_total_requests = max(0, int(self.max_total_requests))
         self.request_timeout = max(1, min(int(self.request_timeout), 300))
         self.max_depth = max(0, min(int(self.max_depth), 10))
         self.user_agent = str(self.user_agent or "recon-tui/0.1 (authorized-security-test)")[:256]
