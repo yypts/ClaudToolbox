@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ipaddress
+import os
 import re
 import shlex
 import sys
@@ -196,6 +197,13 @@ def _human_elapsed(seconds: float) -> str:
 
 def _budget_limit_text(limit: int) -> str:
     return "无限制" if int(limit) <= 0 else str(limit)
+
+
+def _export_base_dir() -> Path:
+    override = os.environ.get("CLAUD_TOOLBOX_EXPORT_DIR", "").strip()
+    if override:
+        return Path(override).expanduser()
+    return Path.cwd()
 
 
 class _Text:
@@ -3002,15 +3010,17 @@ class ReconGuiApp(QMainWindow):
         domain = (self.engine.target.primary_domain if self.engine.target else "target") or "target"
         safe_domain = re.sub(r"[^A-Za-z0-9._-]+", "_", domain)[:60]
         default_name = f"recon-report-{safe_domain}-{time.strftime('%Y%m%d-%H%M%S')}.md"
-        default_path = str((Path.cwd() / default_name).resolve())
+        export_base = _export_base_dir()
+        default_path = str((export_base / default_name).resolve())
         note = (
             "将写入完整报告（可能含完整敏感值），请妥善保管。"
             if include_full
             else "将写入默认脱敏报告。"
         )
+        base_label = "导出目录" if os.environ.get("CLAUD_TOOLBOX_EXPORT_DIR") else "当前目录"
         screen = PromptScreen(
             "导出报告到文件",
-            f"{note}\n请输入目标路径（绝对路径或相对当前目录）。",
+            f"{note}\n请输入目标路径（绝对路径或相对{base_label}）。",
             value=default_path,
             confirm_label="导出",
         )
@@ -3022,7 +3032,7 @@ class ReconGuiApp(QMainWindow):
                 return
             path = Path(value).expanduser()
             if not path.is_absolute():
-                path = (Path.cwd() / path).resolve()
+                path = (export_base / path).resolve()
             try:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 report = build_report(self.engine.target, self.engine.findings, include_full=include_full)

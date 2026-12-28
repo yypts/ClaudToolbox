@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import os
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -136,6 +137,10 @@ def export_payload(result: GenerationResult, path: str) -> str:
     from pathlib import Path
 
     target = Path(path).expanduser()
+    if not target.is_absolute():
+        override = os.environ.get("CLAUD_TOOLBOX_EXPORT_DIR", "").strip()
+        if override:
+            target = Path(override).expanduser() / target
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(result.data)
     return str(target)

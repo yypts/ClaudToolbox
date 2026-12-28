@@ -135,6 +135,18 @@ cd tools/heap-tui && PYTHONPATH=. ../../.venv/bin/python -m pytest
 - `packaging/build-flatpak.sh`：自动添加 flathub、安装运行库/SDK、构建并安装到 `--user`。
 - 沙箱权限：Wayland/X11 显示、共享内存、GPU（`--device=dri`）、家目录文件访问，
   以及 `--share=network`（仅 `ManualSQLi` 手动发送已授权请求需要）。
+- **数据持久化**：`packaging/claud-toolbox` 启动脚本把所有工具产生的配置、缓存、会话、
+  预设和默认导出文件统一持久化在 Flatpak 应用目录：
+  - `~/.var/app/org.claudtool.ClaudToolbox/home/`：工具使用的 `HOME`（如 `home/.recon-tui/`、
+    `home/.manualsqi/`、`home/.algotrace-tui/`、`home/.taint-tui/`、`home/.audit-tui/`、
+    `home/.bash-evasiv-tui/` 以及各工具预设目录），并创建 `Desktop/Documents/Downloads/...`
+    与 `real-home` 符号链接方便访问真实主目录文件；
+  - `~/.var/app/org.claudtool.ClaudToolbox/exports/`：`recon`、`upload`、`deser` 等
+    导出对话框相对路径的默认目录（`CLAUD_TOOLBOX_EXPORT_DIR`）；
+  - `~/.var/app/org.claudtool.ClaudToolbox/{config,data,cache,state}/`：`XDG_*` 目录，
+    例如 `vol3` 的 `config/vol3-tui/config.toml` 与 `presets.json`、`vol3-tui-exports/`。
+  卸载 Flatpak 时可保留该目录；如需彻底清理，手动删除
+  `~/.var/app/org.claudtool.ClaudToolbox/` 即可。
 
 在装有 `flatpak` 与 `flatpak-builder` 的宿主机上执行：
 

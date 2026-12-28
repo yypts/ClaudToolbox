@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from .qt_support import (
@@ -343,7 +344,7 @@ class MainWindow(QMainWindow):
 
         extra_args: list[str] = []
         if spec.needs_file:
-            start_dir = str(Path.home())
+            start_dir = os.environ.get("CLAUD_TOOLBOX_REAL_HOME") or str(Path.home())
             path, _selected = QFileDialog.getOpenFileName(
                 self,
                 spec.file_caption or "选择文件",

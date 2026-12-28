@@ -15,7 +15,7 @@ except ModuleNotFoundError:  # pragma: no cover - Python 3.10
     import tomli as tomllib  # type: ignore[no-redef]
 
 
-DEFAULT_EXPORT_DIR = "~/vol3-tui-exports"
+DEFAULT_EXPORT_DIR = os.environ.get("VOL3_TUI_EXPORT_DIR") or "~/vol3-tui-exports"
 ENGINE_VOL3 = "vol3"
 ENGINE_VOL2 = "vol2"
 VALID_ENGINES = (ENGINE_VOL3, ENGINE_VOL2)

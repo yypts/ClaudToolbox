@@ -8,6 +8,7 @@ executes it.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 EXPORT_FORMAT_LABELS: dict[str, str] = {
@@ -31,6 +32,13 @@ EXPORT_FORMAT_ORDER = [
 DEFAULT_EXPORT_NAME = "upload-tui-export.txt"
 
 
+def _export_base_dir() -> Path:
+    override = os.environ.get("CLAUD_TOOLBOX_EXPORT_DIR", "").strip()
+    if override:
+        return Path(override).expanduser()
+    return Path.cwd()
+
+
 def write_export_text(path: str | Path, text: str, *, allow_overwrite: bool = False) -> Path:
     """Write a UTF-8 text file chosen by the user.
 
@@ -45,7 +53,7 @@ def write_export_text(path: str | Path, text: str, *, allow_overwrite: bool = Fa
         raise ValueError("导出路径不能为空。")
     target = Path(raw).expanduser()
     if not target.is_absolute():
-        target = Path.cwd() / target
+        target = _export_base_dir() / target
     if target.exists() and target.is_dir():
         raise IsADirectoryError("目标路径是一个目录，请填写文件名。")
     if (target.exists() or target.is_symlink()) and not allow_overwrite:
@@ -85,10 +93,10 @@ def resolve_export_path(raw: str, fallback_name: str = DEFAULT_EXPORT_NAME) -> P
     """Resolve a user-entered path relative to the current working directory."""
     value = raw.strip()
     if not value:
-        return Path.cwd() / fallback_name
+        return _export_base_dir() / fallback_name
     target = Path(value).expanduser()
     if not target.is_absolute():
-        target = Path.cwd() / target
+        target = _export_base_dir() / target
     return target
 
 
