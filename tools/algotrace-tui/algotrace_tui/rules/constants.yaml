@@ -1,0 +1,225 @@
+# Constant-table fingerprints.  Values are resolved from core/constants.py
+# via `generator`, or can be supplied verbatim as `hex`/`ascii` in a user
+# override.  `allow_modified` enables diffing an observed table against the
+# baseline (S-box / Base64 / CRC variants).
+version: 1
+constants:
+  max_scan_bytes: 4194304
+  max_table_size: 4096
+  modified_confidence:
+    high_max_diff: 5
+    medium_max_diff: 20
+  tables:
+    - id: aes_sbox
+      label: AES S-box
+      kind: sbox
+      size: 256
+      generator: aes_sbox
+      match_algorithm: aes_sbox
+      family: aes_sbox
+      allow_modified: true
+      invertible: true
+      confidence: high
+    - id: aes_inv_sbox
+      label: AES 逆 S-box
+      kind: inv_sbox
+      size: 256
+      generator: aes_inv_sbox
+      match_algorithm: aes_inv_sbox
+      family: aes_sbox
+      allow_modified: true
+      invertible: true
+      confidence: high
+    - id: sm4_sbox
+      label: SM4 S-box
+      kind: sbox
+      size: 256
+      generator: sm4_sbox
+      match_algorithm: sm4_sbox
+      family: sm4_sbox
+      allow_modified: true
+      invertible: true
+      confidence: high
+    - id: base64_standard
+      label: Base64 标准表
+      kind: base64_table
+      size: 64
+      generator: base64_standard
+      match_algorithm: base64_standard
+      family: base64
+      allow_modified: true
+      invertible: false
+      confidence: high
+      alphabet: true
+    - id: des_ip
+      label: DES IP 置换表
+      kind: permutation
+      size: 64
+      generator: des_ip
+      match_algorithm: des_ip
+      family: des_ip
+      allow_modified: false
+      invertible: true
+      confidence: high
+    - id: des_fp
+      label: DES FP 逆置换表
+      kind: permutation
+      size: 64
+      generator: des_fp
+      match_algorithm: des_fp
+      family: des_fp
+      allow_modified: false
+      invertible: true
+      confidence: high
+    - id: des_e
+      label: DES E 扩展表
+      kind: permutation
+      size: 48
+      generator: des_e
+      match_algorithm: des_e
+      family: des_e
+      allow_modified: false
+      invertible: false
+      confidence: high
+    - id: des_p
+      label: DES P 置换表
+      kind: permutation
+      size: 32
+      generator: des_p
+      match_algorithm: des_p
+      family: des_p
+      allow_modified: false
+      invertible: true
+      confidence: high
+    - id: crc32_table
+      label: CRC32 IEEE 表 (256 × u32 LE)
+      kind: crc_table
+      size: 1024
+      generator: crc32_table
+      match_algorithm: crc32_ieee
+      family: crc32
+      allow_modified: true
+      invertible: false
+      confidence: high
+    - id: md5_t
+      label: MD5 T 轮常量 (64 × u32 LE)
+      kind: round_const
+      size: 256
+      generator: md5_t
+      match_algorithm: md5_t
+      family: md5_t
+      allow_modified: false
+      invertible: false
+      confidence: high
+    - id: md5_iv
+      label: MD5 IV
+      kind: round_const
+      size: 16
+      generator: md5_iv
+      match_algorithm: md5_iv
+      family: md5_iv
+      allow_modified: false
+      invertible: false
+      confidence: high
+    - id: sha256_k
+      label: SHA-256 K 轮常量 (64 × u32 BE)
+      kind: round_const
+      size: 256
+      generator: sha256_k
+      match_algorithm: sha256_k
+      family: sha256_k
+      allow_modified: false
+      invertible: false
+      confidence: high
+    - id: sha256_iv
+      label: SHA-256 IV
+      kind: round_const
+      size: 32
+      generator: sha256_iv
+      match_algorithm: sha256_iv
+      family: sha256_iv
+      allow_modified: false
+      invertible: false
+      confidence: high
+    - id: sha1_k
+      label: SHA-1 K 常量
+      kind: round_const
+      size: 16
+      generator: sha1_k
+      match_algorithm: sha1_k
+      family: sha1_k
+      allow_modified: false
+      invertible: false
+      confidence: high
+    - id: sha1_iv
+      label: SHA-1 IV
+      kind: round_const
+      size: 20
+      generator: sha1_iv
+      match_algorithm: sha1_iv
+      family: sha1_iv
+      allow_modified: false
+      invertible: false
+      confidence: high
+    - id: sm4_fk
+      label: SM4 FK
+      kind: round_const
+      size: 16
+      generator: sm4_fk
+      match_algorithm: sm4_fk
+      family: sm4_fk
+      allow_modified: false
+      invertible: false
+      confidence: high
+    - id: sm4_ck
+      label: SM4 CK (32 × u32 BE)
+      kind: round_const
+      size: 128
+      generator: sm4_ck
+      match_algorithm: sm4_ck
+      family: sm4_ck
+      allow_modified: false
+      invertible: false
+      confidence: high
+families:
+  - family: aes_sbox
+    label: AES S-box
+    kind: sbox
+    algorithm: AES
+    variant: modified_sbox
+    baselines: [aes_sbox, aes_inv_sbox]
+  - family: base64
+    label: Base64 字母表
+    kind: base64_table
+    algorithm: base64
+    variant: modified_table
+    baselines: [base64_standard]
+  - family: sm4_sbox
+    label: SM4 S-box
+    kind: sbox
+    algorithm: SM4
+    variant: modified_sbox
+    baselines: [sm4_sbox]
+  - family: crc32
+    label: CRC32 表
+    kind: crc_table
+    algorithm: CRC32
+    variant: modified_poly_table
+    baselines: [crc32_table]
+magic_constants:
+  tea_delta:
+    value: 0x9e3779b9
+    kind: round_const
+    matched_algorithm: tea_delta
+  tea_delta_neg:
+    value: 0x61c88647
+    kind: round_const
+    matched_algorithm: tea_delta
+  crc32_poly:
+    value: 0xedb88320
+    kind: magic
+    matched_algorithm: crc32_poly
+  aes_rcon:
+    values: [0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1b, 0x36]
+    kind: round_const
+    matched_algorithm: aes_rcon

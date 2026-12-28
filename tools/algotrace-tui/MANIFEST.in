@@ -1,0 +1,8 @@
+include README.md LICENSE main.py build.sh algotrace-tui.spec pyproject.toml requirements.txt requirements-build.txt
+recursive-include algotrace_tui/rules *.yaml
+recursive-include algotrace_tui/codegen/templates *.tmpl
+recursive-include algotrace_tui/samples *
+recursive-include algotrace_tui/ui *.tcss
+recursive-include tests *.py
+recursive-include examples *
+recursive-include docs *

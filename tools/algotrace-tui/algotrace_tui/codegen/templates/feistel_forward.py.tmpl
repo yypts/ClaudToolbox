@@ -1,0 +1,17 @@
+# ${TITLE}
+# 变换链 ${CHAIN_ID} · 步骤 ${ORDER}/${TOTAL} · 置信度 ${CONFIDENCE}
+# Feistel 结构指纹：${ROUNDS} 轮，F 函数候选 ${F_FUNCTION}
+# 轮函数与轮密钥必须按反汇编补全；此骨架假设两个半块等宽、每轮交换两半。
+
+ROUNDS = ${ROUNDS}
+ROUND_KEYS = [None] * ROUNDS  # {ROUND_KEYS} 占位：填入每轮子密钥
+
+def f_function(right: int, round_key: int) -> int:
+    # TODO: 按反汇编（${F_HINT}）替换为真实 F 函数
+    raise NotImplementedError("F 函数需按反汇编补全（{F_FUNCTION}）")
+
+def ${FUNC_NAME}(block: tuple[int, int]) -> tuple[int, int]:
+    left, right = block
+    for round_index in range(ROUNDS):
+        left, right = right, left ^ f_function(right, ROUND_KEYS[round_index])
+    return left, right

@@ -1,0 +1,18 @@
+# Optional overlay example.  Placeholders stay unreplaced when inserted.
+templates:
+  - id: custom_example_request
+    name: 示例自定义请求骨架
+    category: request
+    description: 演示带自定义占位符 {EXAMPLE_VALUE} 的请求骨架扩展。
+    template: |
+      POST {TARGET_PATH} HTTP/1.1
+      Host: {TARGET_HOST}
+      X-Example: {EXAMPLE_VALUE}
+
+      {MAGIC}{PAYLOAD}
+    parser_scope: [any]
+    context_scope: [multipart, raw]
+    language_scope: [any]
+    assumption_scope: [custom_example_hypothesis]
+    risk_note: 仅模板骨架；{EXAMPLE_VALUE} 由使用者在授权环境中替换。
+    triggers: [X-Example]

@@ -1,0 +1,15 @@
+# 示例：追加一条策略预设。
+strategies:
+  - id: example-url-html-encode
+    name: 示例：URL 参数二次构造
+    description: 先做 HTML 实体化，再做一次 URL 编码，演示 strategy.context_steps。
+    applies_to: 手动参数测试
+    engine_scope: ["*"]
+    context_scope: [url_param, html_attr, header]
+    context_steps:
+      url_param: [html_entity, url_encode]
+      html_attr: [html_entity, quote_replace]
+      header: [header_escape, url_encode]
+    transform_ids: [html_entity, url_encode]
+    notes:
+      - 上下文不同会选用不同步骤；不做任何自动请求。

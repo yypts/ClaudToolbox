@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ssrf-tui"
+version = "0.1.0"
+description = "Offline Qt 6 / PySide6 workbench for manually constructing SSRF URL variants (authorized testing only)."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "PySide6>=6.5",
+]
+license = { text = "MIT" }
+authors = [{ name = "ssrf-tui contributors" }]
+keywords = ["ssrf", "PySide6", "gui", "security-testing", "url"]
+classifiers = [
+    "Environment :: X11 Applications",
+    "Intended Audience :: Information Technology",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+ssrf-tui = "ssrf_tui.__main__:main"
+
+[tool.setuptools]
+packages = ["ssrf_tui", "ssrf_tui.transforms"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.claudtool.ClaudToolbox</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <name>ClaudToolbox</name>
+  <summary>Unified Qt 6 toolbox for offline security-testing tools</summary>
+  <summary xml:lang="zh_CN">统一离线安全测试工具箱（14 个工具）</summary>
+  <description>
+    <p>
+      ClaudToolbox is a single Qt 6 / PySide6 launcher that brings together fourteen
+      offline security-testing workbenches: binary analysis (algotrace, taint, vol3),
+      web payload construction (sqli, ManualSQLi, xss, ssti, ssrf, upload), heap
+      modeling, static audit, and command/payload chain builders (bash-evasiv, deser,
+      postexp).
+    </p>
+    <p>
+      Every tool runs as an isolated child process and only assists with manually
+      authoring payloads, skeletons and analysis notes for explicitly authorised
+      security testing, teaching and lab environments. No tool autonomously scans or
+      attacks targets.
+    </p>
+  </description>
+  <launchable type="desktop-id">org.claudtool.ClaudToolbox.desktop</launchable>
+  <provides>
+    <binary>claud-toolbox</binary>
+  </provides>
+  <categories>
+    <category>Development</category>
+    <category>Security</category>
+    <category>Utility</category>
+  </categories>
+  <url type="homepage">https://github.com/your-name/ClaudToolbox</url>
+  <url type="bugtracker">https://github.com/your-name/ClaudToolbox/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.0" date="2026-12-28">
+      <description>
+        <p>Initial unified toolbox release with 14 Qt 6 tools and Flatpak packaging.</p>
+      </description>
+    </release>
+  </releases>
+</component>

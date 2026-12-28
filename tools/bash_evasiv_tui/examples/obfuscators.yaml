@@ -1,0 +1,43 @@
+# bash-evasiv-tui 用户扩展示例
+#
+# 安装位置：~/.bash-evasiv-tui/obfuscators.yaml
+# 修改后重启 TUI 即生效。本文件只支持声明式模板，不会执行任何 Python、Shell
+# 或网络代码。模板占位符见 README.md 的“预设扩展方式”。
+version: 1
+obfuscators:
+  - id: custom_b64x2_loader
+    name: "自定义：双层 Base64 加载器"
+    category: "编码类"
+    description: "双层 Base64 后用 bash 执行（YAML 扩展示例）。"
+    principle: "与内置双层 Base64 类似，但作为用户扩展通过 YAML 注册。"
+    shell_compatibility: [bash, sh, dash, zsh]
+    applicable_when:
+      - keyword_blacklist
+      - command_blacklist
+      - path_blacklist
+      - regex_waf
+      - single_quote_filtered
+      - http_body_filtered
+    requires: [echo, base64, bash]
+    risk_note: "依赖目标有 base64；外层管道会在 pipe_filtered 下失效。"
+    avoid_when: [pipe_filtered]
+    recommend_ranks:
+      single_quote_filtered: 9
+    kind: wrap
+    template: "echo {b64x2} | base64 -d | base64 -d | bash"
+
+  - id: custom_quoted_bash_c
+    name: "自定义：bash -c + 单引号包装"
+    category: "路径与执行方式类"
+    description: "把命令作为 shlex 引用后的脚本传给 bash -c。"
+    principle: "使用 {quoted} 的安全单引号引用，生成额外一层 bash -c 解析。"
+    shell_compatibility: [bash, sh, dash, zsh]
+    applicable_when:
+      - command_blacklist
+      - regex_waf
+      - quotes_filtered
+    requires: [bash]
+    risk_note: "命令中若含单引号会使用 '\\'' 转义；输出仍含单引号。"
+    avoid_when: [single_quote_filtered, quotes_filtered]
+    kind: wrap
+    template: "bash -c {quoted}"

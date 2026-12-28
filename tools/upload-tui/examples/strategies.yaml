@@ -1,0 +1,11 @@
+# Optional overlay example.
+strategies:
+  - id: custom_example_strategy
+    name: 示例自定义策略
+    scenario: 用于验证自定义 transforms.yaml / strategies.yaml 联合加载
+    description: 自定义后缀 → 大小写 → 双扩展名；全部为骨架步骤，不发送请求。
+    chain:
+      - custom_trailing_example_suffix
+      - ext_case_mix
+      - ext_double_append_image
+    parser_scope: [any]

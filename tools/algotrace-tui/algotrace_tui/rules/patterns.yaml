@@ -1,0 +1,43 @@
+# Canonical instruction classes and loop-shape hints shared by all modules.
+version: 1
+mnemonics:
+  xor: [xor, xorps, xorpd, pxor, eor, eor3, veor, xeor]
+  add: [add, addps, paddb, paddd, sad, vadd]
+  sub: [sub, subps, psubb, psubd, ssub, vsub]
+  mul: [mul, imul, mulx, pmullw, pmulld, pmuludq]
+  shift: [shl, sal, shr, sar, shld, shrd, lsl, lsr, asr, sll, srl, sra]
+  rotate: [rol, ror, rcl, rcr, rorx, rori, ext]
+  and: [and, andps, pand, andi, vand]
+  or: [or, orps, por, ori, vor]
+  mov: [mov, movzx, movsx, movsxd, movsxd, movaps, movups, movdqa, movdqu, ldr, ldrb, ldrh, ldur, ldursw, ldrsb]
+  store: [stosb, stosd, stosq, str, strb, strh, stp]
+  cmp: [cmp, test, cmpsb, cmpsd, cmpsq, cmpsw, tst, subs, cbnz, cbz, bne, beq]
+  swap: [xchg, xadd, cmpxchg, swp]
+  call: [call, bl, blr, jal, jalr]
+  ret: [ret, retn, bx, pop]
+  nop: [nop, nopw, endbr64, endbr32, bti, hint]
+loop:
+  conditional_jumps: [je, jz, jne, jnz, jl, jle, jg, jge, jb, jbe, ja, jae, js, jns, jo, jno, jp, jnp, jc, jnc, b.eq, b.ne, b.lt, b.le, b.gt, b.ge, b.lo, b.ls, b.hi, b.hs, beq, bne, blt, ble, bgt, bge, cbz, cbnz]
+  unconditional_jumps: [jmp, b, br, bx]
+  backward_branch_prefixes: [j, b, cb, tb]
+  loop_instructions: [loop, loope, loopne, loopnz]
+  stride_registers: [rdi, rsi, rcx, rdx, rax, rbx, rbp, rsp, r8, r9, r10, r11, r12, r13, r14, r15]
+  max_iterations_static: 4096
+  default_data_unit: 1
+memory:
+  size_names:
+    byte: 1
+    word: 2
+    dword: 4
+    qword: 8
+    xmmword: 16
+    ymmword: 32
+  table_min_bytes: 16
+  table_max_bytes: 4096
+  high_entropy_threshold: 6.0
+control_flow:
+  smc_warning: "检测到可写可执行节或加壳特征：静态分析可能失效，不尝试脱壳"
+  runtime_ITERATIONS_warning: "循环次数运行时确定，请确认"
+  unresolved_step_warning: "存在未解析步骤，链可能不完整"
+  indirect_call_note: "间接调用/函数指针：目标静态未知"
+  unknown_data_note: "目标未知（堆/复杂指针别名/运行时数据不在模型内）"

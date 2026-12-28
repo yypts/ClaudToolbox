@@ -1,0 +1,14 @@
+# ${TITLE}
+# 自动识别：${DESCRIPTION}
+# 仅适用于 is_invertible=yes 且变换链 ≤ 2 步的简单情形；本工具不执行此代码。
+
+TARGET = bytes.fromhex("${TARGET_HEX}")  # 从比较点提取的目标密文
+
+def solve():
+    for key in range(256):
+        candidate = bytes(b ^ key for b in TARGET)
+        if all(32 <= c < 127 for c in candidate):
+            print(f"key={key:#x}, candidate={candidate!r}")
+
+if __name__ == "__main__":
+    solve()

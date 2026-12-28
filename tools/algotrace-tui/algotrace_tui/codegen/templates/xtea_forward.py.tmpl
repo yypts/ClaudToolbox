@@ -1,0 +1,15 @@
+# ${TITLE}
+# 变换链 ${CHAIN_ID} · 步骤 ${ORDER}/${TOTAL} · 置信度 ${CONFIDENCE}
+# XTEA，${ROUNDS} 轮，delta = ${DELTA}
+
+KEY = [${KEY_ITEMS}]${KEY_COMMENT}
+ROUNDS = ${ROUNDS}
+DELTA = ${DELTA}
+
+def ${FUNC_NAME}(v0: int, v1: int) -> tuple[int, int]:
+    sum_ = 0
+    for _ in range(ROUNDS):
+        v0 = (v0 + ((((v1 << 4) ^ (v1 >> 5)) + v1) ^ (sum_ + KEY[sum_ & 3]))) & 0xFFFFFFFF
+        sum_ = (sum_ + DELTA) & 0xFFFFFFFF
+        v1 = (v1 + ((((v0 << 4) ^ (v0 >> 5)) + v0) ^ (sum_ + KEY[(sum_ >> 11) & 3]))) & 0xFFFFFFFF
+    return v0, v1

@@ -1,0 +1,33 @@
+# Copy this file to <project>/presets/transforms.yaml or ~/.xss-tui/transforms.yaml.
+# Restart xss-tui afterwards; the technique appears in the technique list,
+# recommendation list and global search.
+
+transforms:
+  - id: demo_suffix_comment
+    name: 演示：末尾注释标记
+    category: encoding
+    description: 在片段末尾追加注释标记，仅用于演示扩展流程
+    applicable_when: [filter_waf_regex]
+    context_scope: []
+    browser_scope: []
+    requires: []
+    risk_note: 仅演示字段与扩展流程，不保证任何目标效果。
+    example: "demo<!--x-->"
+    legacy_only: false
+    priority: 55
+    operation:
+      type: suffix
+      value: "<!--x-->"
+
+  - id: demo_regex_event_case
+    name: 演示：事件名正则改写
+    category: tag
+    description: 用正则把 onxxx= 改成 oNxxx= 形态
+    applicable_when: [filter_on_keyword]
+    risk_note: 属性名大小写变形只对区分大小写的过滤有效。
+    example: "<img oNerror=alert(1)>"
+    operation:
+      type: regex_replace
+      pattern: "on([a-z]+)="
+      replacement: "oN\\1="
+      flags: "i"

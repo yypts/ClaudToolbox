@@ -1,0 +1,13 @@
+# Copy to ~/.sqli-tui/functions.yaml, or to <project>/presets/functions.yaml.
+# Same dialect + same canonical name overrides a built-in function; a new
+# name appends to the function panel and the completion candidates.
+- name: "CUSTOM_HASH"
+  category: "hash"
+  dialect: "mysql"
+  signature: "CUSTOM_HASH(expr)"
+  template: "CUSTOM_HASH({expr})"
+  aliases: ["custom_hash"]
+  description: "示例自定义哈希函数"
+  injection_use: "演示追加到函数面板"
+  equivalent:
+    postgresql: "MD5"

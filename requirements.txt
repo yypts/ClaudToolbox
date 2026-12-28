@@ -1,0 +1,15 @@
+# ClaudToolbox unified runtime dependencies (all 14 bundled tools)
+PySide6>=6.5
+PyYAML>=6.0
+capstone>=5.0
+pyelftools>=0.30
+pefile>=2023.2.7
+macholib>=1.16
+javaobj-py3>=0.6,<0.7
+httpx>=0.28
+rich>=13.7
+typer>=0.15
+pydantic>=2.7
+volatility3>=2.28,<3
+tree-sitter>=0.23.2,<0.28
+tree-sitter-language-pack>=0.7.2,<0.8

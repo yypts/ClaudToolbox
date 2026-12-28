@@ -1,0 +1,56 @@
+version: 1
+# Each sink rule maps an imported/external function to call argument checks.
+# require_non_literal: the argument must be tainted and must not resolve to a
+# readable constant string (a literal format string is not input-controlled).
+sinks:
+  system:
+    - {kind: system_arg, arg: 0, description: "system 命令参数被输入污染"}
+  execve:
+    - {kind: execve_arg, arg: 0, description: "execve path 参数被输入污染"}
+    - {kind: execve_arg, arg: 1, description: "execve argv 参数被输入污染"}
+  execv:
+    - {kind: execve_arg, arg: 0, description: "execv path 参数被输入污染"}
+    - {kind: execve_arg, arg: 1, description: "execv argv 参数被输入污染"}
+  execvp:
+    - {kind: execve_arg, arg: 0, description: "execvp file 参数被输入污染"}
+    - {kind: execve_arg, arg: 1, description: "execvp argv 参数被输入污染"}
+  printf:
+    - {kind: printf_format, arg: 0, format_arg: 0, require_non_literal: true, description: "printf 格式串参数被输入污染"}
+  vprintf:
+    - {kind: printf_format, arg: 0, format_arg: 0, require_non_literal: true, description: "vprintf 格式串参数被输入污染"}
+  fprintf:
+    - {kind: printf_format, arg: 1, format_arg: 1, require_non_literal: true, description: "fprintf 格式串参数被输入污染"}
+  vfprintf:
+    - {kind: printf_format, arg: 1, format_arg: 1, require_non_literal: true, description: "vfprintf 格式串参数被输入污染"}
+  sprintf:
+    - {kind: printf_format, arg: 1, format_arg: 1, require_non_literal: true, description: "sprintf 格式串参数被输入污染"}
+  vsprintf:
+    - {kind: printf_format, arg: 1, format_arg: 1, require_non_literal: true, description: "vsprintf 格式串参数被输入污染"}
+  snprintf:
+    - {kind: printf_format, arg: 2, format_arg: 2, require_non_literal: true, description: "snprintf 格式串参数被输入污染"}
+  vsnprintf:
+    - {kind: printf_format, arg: 2, format_arg: 2, require_non_literal: true, description: "vsnprintf 格式串参数被输入污染"}
+  dprintf:
+    - {kind: printf_format, arg: 1, format_arg: 1, require_non_literal: true, description: "dprintf 格式串参数被输入污染"}
+  syslog:
+    - {kind: printf_format, arg: 1, format_arg: 1, require_non_literal: true, description: "syslog 格式串参数被输入污染"}
+  __printf_chk:
+    - {kind: printf_format, arg: 1, format_arg: 1, require_non_literal: true, description: "__printf_chk 格式串参数被输入污染"}
+  __fprintf_chk:
+    - {kind: printf_format, arg: 2, format_arg: 2, require_non_literal: true, description: "__fprintf_chk 格式串参数被输入污染"}
+  __sprintf_chk:
+    - {kind: printf_format, arg: 3, format_arg: 3, require_non_literal: true, description: "__sprintf_chk 格式串参数被输入污染"}
+  __snprintf_chk:
+    - {kind: printf_format, arg: 4, format_arg: 4, require_non_literal: true, description: "__snprintf_chk 格式串参数被输入污染"}
+  memcpy:
+    - {kind: memcpy_dst, arg: 0, description: "memcpy 目标参数被输入污染"}
+  memmove:
+    - {kind: memcpy_dst, arg: 0, description: "memmove 目标参数被输入污染"}
+  write:
+    - {kind: write_arg, arg: 1, description: "write 输出缓冲区被输入污染（信息泄露线索）"}
+  writev:
+    - {kind: write_arg, arg: 1, description: "writev iovec 被输入污染（信息泄露线索）"}
+  send:
+    - {kind: write_arg, arg: 1, description: "send 输出缓冲区被输入污染"}
+  sendto:
+    - {kind: write_arg, arg: 1, description: "sendto 输出缓冲区被输入污染"}

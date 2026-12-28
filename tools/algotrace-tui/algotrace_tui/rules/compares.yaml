@@ -1,0 +1,41 @@
+# Compare-site rules.  The tracer ends a chain at the first reachable compare.
+version: 1
+compares:
+  - id: memcmp
+    kind: memcmp
+    symbols: [memcmp, bcmp, __memcmp_sse2, __memcmp_sse4_1, __memcmp_avx2_movbe]
+    left_arg: 0
+    right_arg: 1
+    length_arg: 2
+    literal_arg: 1
+    confidence: high
+    notes: 字节块比较；长度参数为第三个参数
+  - id: strcmp
+    kind: strcmp
+    symbols: [strcmp, __strcmp_sse2, __strcmp_sse2_unaligned, __strcmp_avx2, strcasecmp, strcoll]
+    left_arg: 0
+    right_arg: 1
+    length_arg: null
+    literal_arg: 1
+    confidence: high
+    notes: NUL 结尾字符串比较；从字面量提取到 NUL
+  - id: strncmp
+    kind: strncmp
+    symbols: [strncmp, strncasecmp, __strncmp_sse2, __strncmp_avx2, __strncmp_ssse3]
+    left_arg: 0
+    right_arg: 1
+    length_arg: 2
+    literal_arg: 1
+    confidence: high
+    notes: 定长字符串比较
+  - id: string_compare_loop
+    kind: byte_loop_cmp
+    pattern: loop
+    confidence: medium
+    min_body_bytes: 8
+    notes: 手写逐字节/逐块比较循环（cmp + 条件跳转 + 索引递增）
+  - id: direct_cmp
+    kind: direct_cmp
+    pattern: direct
+    confidence: low
+    notes: 单次 cmp 立即数，可能是魔数校验而非完整密文比较

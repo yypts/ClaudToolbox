@@ -1,0 +1,9 @@
+# Copy to ~/.sqli-tui/metadata.yaml, or to <project>/presets/metadata.yaml.
+# Same dialect + same name overrides a built-in query; new names append.
+- name: "mysql_user_columns"
+  dialect: "mysql"
+  category: "column"
+  title: "团队：当前库指定表的列名与注释"
+  purpose: "一次获取列名和 COMMENT，快速判断字段业务含义"
+  query: "SELECT GROUP_CONCAT(CONCAT(column_name, ':', COALESCE(NULLIF(column_comment, ''), '?')) ORDER BY ordinal_position SEPARATOR ', ') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = '{table}'"
+  notes: "插入后选中 {table} 占位符；按 Tab 可切换。"

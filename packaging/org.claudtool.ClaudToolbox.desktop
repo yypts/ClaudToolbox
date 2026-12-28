@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=ClaudToolbox
+Name[zh_CN]=ClaudToolbox 安全工具箱
+Comment=Unified Qt 6 toolbox for offline security-testing tools
+Comment[zh_CN]=统一离线安全测试工具箱（14 个工具）
+Exec=claud-toolbox
+Icon=org.claudtool.ClaudToolbox
+Terminal=false
+Categories=Development;Security;Utility;
+Keywords=security;toolbox;security-testing;offline;qt6;pyside6;

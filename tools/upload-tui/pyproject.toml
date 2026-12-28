@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "upload-tui"
+version = "0.3.0"
+description = "Offline Qt 6 / PySide6 GUI workbench for manually shaping upload payload skeletons and reading parser-differential notes (authorized testing only)."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "PySide6>=6.5",
+]
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "upload-tui contributors" }]
+keywords = ["upload", "PySide6", "gui", "security-testing", "authorized-testing"]
+classifiers = [
+    "Environment :: X11 Applications",
+    "Intended Audience :: Information Technology",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+]
+
+[project.scripts]
+upload-tui = "upload_tui.core.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["upload_tui*"]
+
+[tool.setuptools.package-data]
+upload_tui = [
+    "presets/*.yaml",
+    "templates/*.yaml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]

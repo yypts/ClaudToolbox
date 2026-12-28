@@ -1,0 +1,74 @@
+format: java
+default:
+  triggers:
+    - readObject
+    - readResolve
+    - hashCode
+    - equals
+    - toString
+    - compareTo
+    - compare
+    - readObjectNoData
+    - finalize
+  note: |
+    Java 反序列化会先分配对象，再按类层次调用 readObject/readResolve，并在容器操作中触发 hashCode、equals、compareTo。
+    本列表是类可能提供的入口，不等于目标类一定实现了它们。finalize 依赖 GC，触发时机不可靠；readObjectNoData 只在类层次不匹配时触发。
+classes:
+  "sun.reflect.annotation.AnnotationInvocationHandler":
+    triggers: [readObject, invoke]
+    note: |
+      readObject 会遍历 memberValues 并调用 Map.entrySet()；在高 JDK 版本中该类受到模块访问与行为变化影响。
+  "com.sun.org.apache.xalan.internal.xsltc.trax.TemplatesImpl":
+    triggers: [getOutputProperties, newTransformer]
+    note: |
+      getOutputProperties()/newTransformer() 会触发字节码定义。该类依赖 JDK 内部包与模块开放，通常在生成端就需要绕过模块限制。
+      本工具只表示类结构，不内嵌字节码。
+  "org.apache.commons.collections.functors.InvokerTransformer":
+    triggers: [transform]
+    note: |
+      通过 Transformer.transform() 反射调用 iMethodName；常由 ChainedTransformer、LazyMap、TransformingComparator 等驱动。
+  "org.apache.commons.collections.map.LazyMap":
+    triggers: [get, readObject]
+    note: |
+      LazyMap.get() 在键不存在时调用 factory.transform()。HashMap/HashSet/Hashtable 的 readObject 可间接触发 hashCode -> get。
+  "org.apache.commons.collections.keyvalue.TiedMapEntry":
+    triggers: [hashCode, toString, getValue]
+    note: |
+      hashCode()/toString() 调用 getValue()，进而调用 map.get(key)，是 CommonsCollections 链的关键跳板。
+  "org.apache.commons.collections.functors.ChainedTransformer":
+    triggers: [transform]
+    note: |
+      依次调用 iTransformers 中的每个 Transformer.transform()。字段通常为数组，需在目标环境下实际补齐。
+  "java.util.PriorityQueue":
+    triggers: [readObject, heapify, siftDown]
+    note: |
+      readObject 在 heapify 时调用 comparator.compare()（或元素 compareTo），常与 TransformingComparator、BeanComparator 等组合。
+      PriorityQueue 有自定义 writeObject 数据，本工具只把它作为骨架类显示。
+  "javax.management.BadAttributeValueExpException":
+    triggers: [readObject, toString]
+    note: |
+      旧 JDK 中 readObject 会对 val 调用 toString()；新版本已改变该行为，需确认目标 JDK 版本。
+  "org.apache.commons.beanutils.BeanComparator":
+    triggers: [compare]
+    note: |
+      compare() 通过 PropertyUtils 读取 property 指定的 bean 属性；与 PriorityQueue 的 readObject 组合是 CommonsBeanutils1 的核心。
+  "java.util.HashMap":
+    triggers: [readObject, hashCode, equals]
+    note: |
+      readObject 在重建哈希表时会对键调用 hashCode；HashMap 的自定义序列化格式由工具内部支持，但块图中不能手工表示 writeObject 数据。
+  "java.util.HashSet":
+    triggers: [readObject, hashCode, equals]
+    note: |
+      HashSet 的 readObject 会向内部 HashMap 插入元素并触发键的 hashCode。
+  "org.springframework.core.SerializableTypeWrapper$MethodInvokeTypeProvider":
+    triggers: [readObject]
+    note: |
+      Spring1/Spring2 的反序列化入口之一，readObject 会反射调用 methodName 指定的方法；依赖 Spring 版本与内部类字段。
+  "com.sun.rowset.JdbcRowSetImpl":
+    triggers: [readObject, getDatabaseMetaData, connect]
+    note: |
+      JNDI 链常用入口；本工具不会发起 JNDI/LDAP 请求，只在骨架中展示类与属性。
+  "org.codehaus.groovy.runtime.ConvertedClosure":
+    triggers: [invoke]
+    note: |
+      动态代理 invocation handler，会在代理方法调用时把调用转发到 closure；需 Groovy 依赖。

@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xss-tui"
+version = "0.1.0"
+description = "Offline, context-aware XSS payload shaping desktop GUI built with Qt 6 / PySide6"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "PySide6>=6.5",
+]
+keywords = ["xss", "payload", "PySide6", "gui", "desktop", "security-testing", "parser-differential"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: X11 Applications",
+    "Intended Audience :: Information Technology",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Topic :: Desktop Environment",
+]
+
+[project.scripts]
+xss-tui = "xss_tui.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["xss_tui*"]
+
+[tool.setuptools.package-data]
+xss_tui = ["presets/*.yaml", "presets/*.md"]

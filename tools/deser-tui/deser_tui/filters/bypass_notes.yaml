@@ -1,0 +1,89 @@
+# 仅作知识索引：不自动构造绕过路径，不保证在任何部署环境下有效。
+formats:
+  php:
+    title: PHP 反序列化过滤器与绕过提示
+    intro: unserialize() 没有原生的类白名单机制，限制通常来自应用封装、disable_functions、open_basedir 与 WAF。
+    topics:
+      - name: allowed_classes
+        detail: "unserialize($data, ['allowed_classes' => [...]]) 可限制可实例化的类；false 表示全部禁止。"
+        bypass: "白名单中的类仍会实例化并触发 __wakeup/__destruct；若白名单包含可组合的类，可通过已允许类的魔术方法间接触发（如 __toString/__call）。未在名单中的类会变成 __PHP_Incomplete_Class，不会触发其魔术方法。"
+      - name: disable_functions
+        detail: "php.ini 的 disable_functions 可禁用 system、exec、shell_exec、passthru、eval 等（eval 是语言结构，不能由该指令禁用）。"
+        bypass: "该指令只移除同名函数，不阻止对象实例化与魔术方法；可关注未被禁用的函数或应用自身的方法调用链。具体可用性取决于 php.ini 与版本，本工具不自动构造。"
+      - name: open_basedir
+        detail: "限制 PHP 可访问的文件路径，可能阻断文件写入/包含类链。"
+        bypass: "文件系统限制不影响纯对象图与回调触发；但依赖写文件、phar、本地包含的链会失效。可评估 data://、php:// 等已允许的流封装器（需 allow_url_fopen/相关配置配合）。"
+      - name: WAF 关键字匹配
+        detail: "部分 WAF 规则匹配原始请求中的 O:、s:、system、eval 等表面特征。"
+        bypass: "序列化字符串是数据，unserialize 不会解释 PHP 源码里的 \\x4f 转义；因此把载荷中的 O 直接写成 \\x4f: 只对源码字面量有意义，对直接提交的序列化字符串无效。可考虑传输层编码、在传输后解码的入口、类名大小写/命名空间等真实变化，但需先确认解析行为。属性名混淆（\\0 前缀）与引用 R/r 是 PHP 合法语法，可用于改变表面特征。"
+      - name: __wakeup 绕过
+        detail: "unserialize 会先触发 __wakeup，若其中检查/改写了关键属性，可能破坏后续链。"
+        bypass: "PHP 对象引用与属性顺序可以影响反序列化后的属性值；PHP 7.4+ 的 C: 自定义反序列化路径不调用 __wakeup。请以目标版本源码为准。"
+  java:
+    title: Java 反序列化过滤器与绕过提示
+    intro: JEP 290 提供了 ObjectInputFilter；之后 JDK 还加入了 jdk.serialFilter 全局配置与 JNDI/反序列化相关的额外限制。
+    topics:
+      - name: JEP 290 ObjectInputFilter
+        detail: "可在 ObjectInputStream.setObjectInputFilter() 或系统属性 jdk.serialFilter 中限制类名、数组长度、深度、引用数、代理类等。"
+        bypass: "过滤器是模式匹配：数组类型、HashMap、String 等常被放行；若只限制类名而深度/引用数较宽，可利用白名单内类作为跳板或递归结构。Global filter 与每流 filter 会合并，需确认目标采用哪种策略。"
+      - name: 白名单中的集合与数组
+        detail: "很多自定义过滤器会放行 String、String[]、HashMap、HashSet、基础数组等。"
+        bypass: "这些容器本身可能在 readObject 时调用元素的 hashCode/equals/compareTo；真正限制效果取决于被放行元素类型。仅放行容器而禁止其元素类型时，可评估容器之间的组合，但本工具不自动生成绕过链。"
+      - name: 深度与引用限制
+        detail: "maxdepth / maxrefs / maxarray 限制对象图复杂度。"
+        bypass: "可通过减少嵌套、复用引用、压缩数组等方式下降指标；具体是否能绕过取决于上限设置与目标 gadget 的最小结构。"
+      - name: 类加载器相关
+        detail: "过滤器按 Class 名匹配；某些类可通过自定义类加载器或动态代理绕过名称检查。"
+        bypass: "动态代理（TC_PROXYCLASSDESC）与自定义类加载器是常见研究方向，但本工具不生成代理描述符；请使用 Java 原生机制或 ysoserial 验证。"
+      - name: 模块与 JNDI 限制
+        detail: "较新 JDK 默认禁止或限制 JNDI 远程加载、TemplatesImpl 模块访问等。"
+        bypass: "利用链高度依赖目标 JDK 版本与启动参数（如 --add-opens）。先确认版本，再选择不需要受限特性的链；本工具不发送 JNDI 请求。"
+  pickle:
+    title: Python pickle 过滤器与绕过提示
+    intro: 限制通常通过自定义 Unpickler.find_class、RestrictedUnpickler 或应用层白名单实现。
+    topics:
+      - name: find_class 白名单
+        detail: "find_class(module, name) 决定 GLOBAL/STACK_GLOBAL 能解析哪些可调用对象。"
+        bypass: "白名单若放行 copyreg._reconstructor、builtins.getattr、getattr 等通用可调用对象，可能被间接用于获取其他属性或重建对象；是否能到代码执行取决于完整白名单与可达对象，本工具只做知识提示。"
+      - name: 仅禁止 os.system 等少数名字
+        detail: "黑名单方式容易遗漏等价的模块/函数入口或间接调用路径。"
+        bypass: "可关注白名单内的模块属性解析与对象状态恢复（__setstate__）路径；本工具不自动构造完整绕过。"
+      - name: 禁止 REDUCE
+        detail: "只允许基础容器而拒绝 REDUCE/BUILD 等 opcode。"
+        bypass: "若完整禁止 REDUCE 与扩展 opcode，基本只剩数据重建；绕过空间很小。需要检查的是过滤实现是否真的覆盖所有 opcode（如 INST、OBJ、扩展 opcode）。"
+      - name: 协议版本
+        detail: "某些过滤器只检查旧版 pickle 的 opcode 文本形式。"
+        bypass: "使用所选协议允许的二进制 opcode（协议 2+ 的 BINUNICODE、协议 4 的 STACK_GLOBAL）可以改变表面形式，但不等于绕过语义过滤；本工具会按所选协议过滤可用 opcode。"
+  ruby:
+    title: Ruby Marshal 限制与绕过提示
+    intro: Ruby 3.1+ 的 Marshal.load 支持 permitted_classes / freeze 等参数，应用也可在上层做白名单。
+    topics:
+      - name: permitted_classes
+        detail: "Marshal.load(data, permitted_classes: [...]) 只允许列出的类；符号与少数基础类型默认放行。"
+        bypass: "白名单中的类才可被实例化；若白名单包含危险组件，可组合其 marshal_load/_load 行为。符号引用本身不是代码执行。"
+      - name: 仅接受安全基础类型
+        detail: "只允许 nil/true/false/Integer/Float/String/Array/Hash 时，不存在对象魔术方法。"
+        bypass: "此时 Marshal 对象链基本不可用；重点应转向应用如何处理字符串等数据，而非序列化层。"
+  dotnet:
+    title: .NET BinaryFormatter 限制与绕过提示
+    intro: 现代 .NET 默认禁用 BinaryFormatter；老版本可通过 SerializationBinder 或 app.config 的 bindToName 白名单限制类型。
+    topics:
+      - name: SerializationBinder 白名单
+        detail: "BindToType 决定类型名可映射到哪些程序集/类型。"
+        bypass: "泛型类型、数组类型、包装类型可能绕过简单的字符串白名单；具体取决于 binder 实现。本工具不自动生成类型混淆载荷。"
+      - name: 禁用 BinaryFormatter
+        detail: ".NET 5+ 默认让 BinaryFormatter 抛出 PlatformNotSupportedException；.NET Framework 可通过配置禁用。"
+        bypass: "禁用后该入口不可用，应转向其他反序列化器（Json.NET TypeNameHandling、DataContractSerializer 等），不属于本工具范围。"
+      - name: 字符串参数替换限制
+        detail: "本工具对已有 BinaryFormatter 载荷只做裸字节替换。"
+        bypass: "不涉及绕过；为了保持长度前缀有效，建议替换为等长字符串，或由生成端（ysoserial.net）重新生成。"
+  yaml:
+    title: PyYAML 限制与绕过提示
+    intro: 使用 yaml.safe_load 或 SafeLoader 时，!!python/... 标签不会被构造为 Python 对象。
+    topics:
+      - name: safe_load / SafeLoader
+        detail: "SafeLoader 仅支持基础 YAML 类型，不支持 python/object、python/object/apply、python/name 等标签。"
+        bypass: "SafeLoader 下不存在这些标签的对象构造路径；绕过应关注应用是否在别处使用了 FullLoader/UnsafeLoader 或自定义 Loader。"
+      - name: FullLoader 限制
+        detail: "FullLoader 允许部分 Python 标签但禁止任意对象构造；UnsafeLoader 才完全放开。"
+        bypass: "先确认实际使用的 Loader 类型与 PyYAML 版本；不同版本的 FullLoader 行为有差异。本工具只生成文本，不加载。"

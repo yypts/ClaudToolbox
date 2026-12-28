@@ -1,0 +1,17 @@
+# ${TITLE}
+# 变换链 ${CHAIN_ID} · 步骤 ${ORDER}/${TOTAL} · 置信度 ${CONFIDENCE}
+# ${ALGORITHM} ${DIRECTION}，${ROUNDS} 轮，密钥 ${KEY_BITS} bit；S-box 表 ${SBOX_ID}
+# 说明：标准库调用仅作可运行的 CBC 骨架；若 S-box/轮数被魔改，必须按 ${SBOX_ID} 与反汇编展开轮函数。
+
+SBOX = bytes.fromhex("${SBOX_HEX}")  # 从二进制提取的 S-box，供人工展开时核对
+KEY = bytes.fromhex("${KEY_HEX}")${KEY_COMMENT}
+IV = bytes.fromhex("${IV_HEX}")${IV_COMMENT}
+ROUNDS = ${ROUNDS}
+
+def ${FUNC_NAME}(data: bytes) -> bytes:
+    from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+    pad_len = 16 - (len(data) % 16)
+    padded = data + bytes([pad_len]) * pad_len
+    cipher = Cipher(algorithms.AES(KEY), ${MODE_INIT})
+    enc = cipher.encryptor()
+    return enc.update(padded) + enc.finalize()

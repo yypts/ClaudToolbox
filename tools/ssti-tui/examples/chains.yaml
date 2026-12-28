@@ -1,0 +1,17 @@
+# 示例：追加一条利用链。仅骨架与占位符，不含真实命令/路径/地址。
+chains:
+  - id: example-jinja-class-name
+    engine: jinja2
+    name: 示例：Jinja2 对象类名探测
+    category: info_leak
+    chain_skeleton: "{{ {OBJ}.__class__.__name__ }}"
+    entry_object: "{OBJ}"
+    steps:
+      - 取 {OBJ} 的类型对象
+      - 读取类型名，观察是否泄漏内部类信息
+    engine_version: "Jinja2 2.x / 3.x；Python 3.x"
+    prerequisites:
+      - 对象可访问且未被沙箱拦截 __class__/__name__
+    limitations: 仅信息探测，不代表命令执行；受限属性访问或沙箱会导致不可用。
+    placeholder_names: [OBJ]
+    risk_note: 示例链只读类型名；请先确认沙箱与目标上下文。

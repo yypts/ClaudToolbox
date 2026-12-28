@@ -1,0 +1,22 @@
+# Optional example: copy to <project>/presets/templates.yaml or ~/.xss-tui/templates.yaml.
+# Templates only store skeleton text and placeholders.
+
+templates:
+  - id: demo_output_probe
+    name: 演示：输出点探针
+    category: basic_probe
+    category_label: 基础探测
+    skeleton: "PRE-{MARKER}-POST"
+    note: 用于确认输入是否原样出现在响应中。
+    kind: basic
+    context_scope: []
+    browser_scope: []
+  - id: demo_event_probe
+    name: 演示：事件属性探针
+    category: attribute_event
+    category_label: 属性与事件
+    skeleton: '{EVENT}="{JSCode}"'
+    note: 事件名与 JS 占位符由使用者自行替换。
+    kind: attribute
+    context_scope: [html_text, html_attr_double, html_attr_single, dom_sink]
+    browser_scope: []

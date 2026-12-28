@@ -1,0 +1,82 @@
+# Input source rules.  Keys are imported/external function names (lower-case
+# matching is also attempted for Mach-O leading-underscore symbols).
+# buffer_arg/size_arg are zero-based call argument indexes.
+version: 1
+rules:
+  read:
+    kind: stdin_read
+    buffer_arg: 1
+    size_arg: 2
+    fd_arg: 0
+    fd_values: [0]
+    confidence: high
+  recv:
+    kind: recv
+    buffer_arg: 1
+    size_arg: 2
+    confidence: high
+  recvfrom:
+    kind: recv
+    buffer_arg: 1
+    size_arg: 2
+    fd_arg: 0
+    confidence: high
+  recvmsg:
+    kind: stdin_read
+    buffer_arg: 1
+    confidence: medium
+    notes: "msghdr/iovec 间接目标，仅粗粒度标记"
+  fread:
+    kind: stdin_read
+    buffer_arg: 0
+    size_args: [1, 2]
+    confidence: high
+    notes: "fread 读取流数据，视为输入源"
+  fgets:
+    kind: fgets
+    buffer_arg: 0
+    size_arg: 1
+    confidence: high
+  gets:
+    kind: gets
+    buffer_arg: 0
+    confidence: high
+  scanf:
+    kind: scanf
+    format_arg: 0
+    buffer_from_format: true
+    confidence: medium
+    notes: "根据格式串第一个 %s/%[...] 选择目标缓冲区参数"
+  __isoc99_scanf:
+    kind: scanf
+    format_arg: 0
+    buffer_from_format: true
+    confidence: medium
+    notes: "根据格式串第一个 %s/%[...] 选择目标缓冲区参数"
+  __isoc23_scanf:
+    kind: scanf
+    format_arg: 0
+    buffer_from_format: true
+    confidence: medium
+  getline:
+    kind: getline
+    buffer_arg: 0
+    confidence: medium
+    notes: "目标为 char **，实际堆缓冲区未建模"
+  readv:
+    kind: stdin_read
+    buffer_arg: 1
+    confidence: medium
+    notes: "目标为 iovec 数组，具体缓冲区未展开"
+  getenv:
+    kind: env
+    return_taint: true
+    confidence: medium
+    notes: "环境变量值作为输入源，返回值寄存器被污染"
+
+entry_rules:
+  main:
+    kind: argv
+    arg: 1
+    confidence: medium
+    notes: "argv[1] 指向运行时参数内存；仅保守标记 argv 指针"

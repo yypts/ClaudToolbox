@@ -1,0 +1,74 @@
+# Flatpak manifest for ClaudToolbox.
+#
+# Build from the repository root:
+#   flatpak-builder --user --install --force-clean \
+#       --repo=build/flatpak/repo --state-dir=build/flatpak/state \
+#       build/flatpak/build packaging/org.claudtool.ClaudToolbox.yaml
+#
+# Requires flatpak and flatpak-builder; the flathub remote is used to fetch the
+# org.freedesktop.{Platform,Sdk} 24.08 runtime/SDK.
+app-id: org.claudtool.ClaudToolbox
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+command: claud-toolbox
+
+finish-args:
+  - --share=ipc
+  # ManualSQLi is an explicitly authorised manual request repeater; all other
+  # tools are fully offline.
+  - --share=network
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+  # Allow selecting binaries / memory images outside the sandbox home via the
+  # regular file picker and opening the bundled tools directory.
+  - --filesystem=home
+
+modules:
+  - name: python-deps
+    buildsystem: simple
+    build-options:
+      # PySide6, volatility3 and the other wheels are fetched by pip at build time.
+      build-args:
+        - --share=network
+    build-commands:
+      - python3 -m pip install --no-cache-dir --disable-pip-version-check
+          --target=/app/lib/claud-toolbox/site-packages
+          -r requirements.txt
+    sources:
+      - type: file
+        path: ../requirements.txt
+
+  - name: claud-toolbox
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/lib/claud-toolbox /app/bin /app/share/applications /app/share/metainfo
+      - cp -r toolbox tools _qtlibs icon launcher.py LICENSE README.md /app/lib/claud-toolbox/
+      - install -Dm755 packaging/claud-toolbox /app/bin/claud-toolbox
+      - install -Dm644 packaging/org.claudtool.ClaudToolbox.desktop
+          /app/share/applications/org.claudtool.ClaudToolbox.desktop
+      - install -Dm644 packaging/org.claudtool.ClaudToolbox.metainfo.xml
+          /app/share/metainfo/org.claudtool.ClaudToolbox.metainfo.xml
+      - |
+        for size in 16 32 48 64 128 256 512; do
+          install -Dm644 "icon/hicolor/${size}x${size}/apps/org.claudtool.ClaudToolbox.png" \
+            "/app/share/icons/hicolor/${size}x${size}/apps/org.claudtool.ClaudToolbox.png"
+        done
+        install -Dm644 icon/hicolor/scalable/apps/org.claudtool.ClaudToolbox.svg \
+          /app/share/icons/hicolor/scalable/apps/org.claudtool.ClaudToolbox.svg
+    sources:
+      - type: dir
+        path: ..
+        skip:
+          - .git
+          - .venv
+          - .flatpak-builder
+          - build
+          - dist
+          - repo
+          - __pycache__
+          - "**/__pycache__"
+          - "**/*.pyc"
+          - "**/*.egg-info"
+          - "**/.pytest_cache"

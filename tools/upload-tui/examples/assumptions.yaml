@@ -1,0 +1,9 @@
+# Optional overlay example: add a local hypothesis and point it at the custom
+# transform from examples/transforms.yaml.
+assumptions:
+  - id: custom_example_hypothesis
+    name: 示例自定义假设
+    description: 仅用于展示假设扩展格式，不代表任何真实过滤器行为。
+    recommended_transforms:
+      - custom_trailing_example_suffix
+      - ext_case_mix

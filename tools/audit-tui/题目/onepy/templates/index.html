@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome To CDUSEC!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Monaco', 'Courier New', monospace;
+            background: #0a0e27;
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            position: relative;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        /* 动态背景效果 */
+        body::before {
+            content: '';
+            position: fixed;
+            width: 200%;
+            height: 200%;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3), transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(72, 118, 255, 0.3), transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(147, 51, 234, 0.2), transparent 50%);
+            animation: drift 20s ease-in-out infinite;
+            z-index: 0;
+            top: 0;
+            left: 0;
+        }
+
+        @keyframes drift {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(-5%, 5%) rotate(120deg); }
+            66% { transform: translate(5%, -5%) rotate(240deg); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 20px;
+            border: 1px solid rgba(120, 119, 198, 0.3);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px 25px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg,
+                transparent,
+                rgba(120, 119, 198, 0.8),
+                transparent);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+            letter-spacing: 1px;
+        }
+
+        .content {
+            padding: 30px 25px;
+        }
+
+        .challenge-section {
+            background: rgba(30, 41, 59, 0.6);
+            border-left: 4px solid #667eea;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .challenge-section:hover {
+            transform: translateX(5px);
+            box-shadow: -5px 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .challenge-section h2 {
+            color: #a78bfa;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .challenge-section p {
+            line-height: 1.8;
+            margin-bottom: 12px;
+            color: #cbd5e1;
+        }
+
+        .challenge-section ul {
+            margin-left: 25px;
+            line-height: 2;
+        }
+
+        .challenge-section li {
+            color: #cbd5e1;
+            margin-bottom: 8px;
+        }
+
+        code {
+            background: rgba(0, 0, 0, 0.6);
+            color: #4ade80;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-family: 'Monaco', monospace;
+            font-size: 0.95em;
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+
+        .terminal {
+            background: #1e1e1e;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid #333;
+            position: relative;
+        }
+
+        .terminal::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ff5f56;
+            box-shadow: 20px 0 0 #ffbd2e, 40px 0 0 #27c93f;
+        }
+
+        .terminal-content {
+            margin-top: 20px;
+            color: #4ade80;
+            font-family: 'Monaco', monospace;
+            font-size: 0.9em;
+        }
+
+        .terminal-line {
+            margin-bottom: 5px;
+        }
+
+        .terminal-line::before {
+            content: '$ ';
+            color: #667eea;
+        }
+
+        .warning-box {
+            background: rgba(239, 68, 68, 0.1);
+            border: 2px solid #ef4444;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 25px 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .warning-icon {
+            font-size: 2em;
+            flex-shrink: 0;
+        }
+
+        .warning-text {
+            color: #fca5a5;
+        }
+
+        .warning-text strong {
+            color: #ef4444;
+        }
+
+        .hint-box {
+            background: rgba(234, 179, 8, 0.1);
+            border: 2px solid #eab308;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 25px 0;
+            display: flex;
+            align-items: start;
+            gap: 15px;
+        }
+
+        .hint-icon {
+            font-size: 2em;
+            flex-shrink: 0;
+        }
+
+        .hint-text {
+            color: #fde047;
+            line-height: 1.8;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border-radius: 8px;
+            border: none;
+            font-family: 'Monaco', monospace;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(100, 116, 139, 0.3);
+            color: #cbd5e1;
+            border: 1px solid rgba(203, 213, 225, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(100, 116, 139, 0.5);
+            border-color: rgba(203, 213, 225, 0.5);
+        }
+
+        .flag-format {
+            background: rgba(167, 139, 250, 0.1);
+            border: 1px dashed #a78bfa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-family: 'Monaco', monospace;
+            color: #c4b5fd;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .header {
+                padding: 25px 20px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .challenge-section {
+                padding: 20px;
+            }
+
+            .warning-box,
+            .hint-box {
+                padding: 15px;
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .btn-container {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        .blink {
+            animation: blink-animation 1.5s infinite;
+        }
+
+        @keyframes blink-animation {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 眼见不一定为实</h1>
+            <p class="subtitle">Try To Hack Me</p>
+        </div>
+
+        <div class="content">
+            <div class="challenge-section">
+                <h2>📖 题目描述</h2>
+                <p>Python和Nginx的配合好像不是很好?</p>
+                <p>经组织深入发现，某个大黑阔在当前站点不小心遗忘了一些重要的信息，被发现之后对方使用Nginx配置了严格的访问限制规则来保护它。</p>
+                <p>但是...好像不是很安全?</p>
+                <p><strong>组织给你的任务：</strong>想办法获取藏在那里的敏感信息</p>
+            </div>
+
+            <div class="challenge-section">
+                <h2>🔍 已知信息</h2>
+                <ul>
+                    <li>🐍 <strong>后端框架：</strong>Flask (Python Web Framework)</li>
+                    <li>🌐 <strong>反向代理：</strong>Nginx</li>
+                </ul>
+            </div>
+
+            <div class="hint-box">
+                <div class="hint-icon">💡</div>
+                <div class="hint-text">
+                    <strong>思考方向：</strong><br>
+                    • Nginx 和 Python 对 URL 路径的解析方式可能不同<br>
+                    • Web 服务器对路径的"规范化"处理各有特点<br>
+                    • 有时候，看起来不同的路径可能指向同一个资源<br>
+                    • 试试各种路径变体... <span class="blink">(ง •_•)ง</span>
+                </div>
+            </div>
+
+            <div class="btn-container">
+                <button class="btn btn-secondary" onclick="showHint()">💭 需要更多提示？</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showHint() {
+            const hints = [
+                "💡提示: 试试在路径末尾添加一些特殊字符...",
+            ];
+            const randomHint = hints[Math.floor(Math.random() * hints.length)];
+            alert(randomHint);
+        }
+    </script>
+</body>
+</html>
+

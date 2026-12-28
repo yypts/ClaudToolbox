@@ -1,0 +1,30 @@
+format: yaml
+default:
+  triggers:
+    - __setstate__
+    - __reduce__
+    - __reduce_ex__
+    - __new__
+    - __init__
+    - __getattr__
+  note: |
+    PyYAML 的 FullLoader/UnsafeLoader 会按 !!python/... 标签实例化对象或调用函数；safe_load 不会解析这些标签。
+    !!python/object 与 !!python/object/new 会创建对象并设置状态，!!python/object/apply 会直接调用可调用对象。
+    本工具只输出文本并校验语法，不加载 YAML。
+classes:
+  "posix.system":
+    triggers: ["!!python/object/apply"]
+    note: |
+      !!python/object/apply:posix.system 会在加载时调用函数；参数以 YAML 序列给出。
+  "os.system":
+    triggers: ["!!python/object/apply"]
+    note: |
+      !!python/object/apply:os.system 同上；os 模块与 posix 在 Unix 上通常等价，但导入行为可能不同。
+  "subprocess.check_output":
+    triggers: ["!!python/object/apply"]
+    note: |
+      !!python/object/apply:subprocess.check_output 会启动子进程；目标 Loader 必须是 FullLoader/UnsafeLoader。
+  "builtins.eval":
+    triggers: ["!!python/object/apply"]
+    note: |
+      !!python/object/apply:builtins.eval 会求值；参数需符合 eval 的调用签名。

@@ -1,0 +1,5 @@
+# Built-in preset overlay layer (empty by default).
+# Built-in data ships as Python plugins under postexp_tui/services,
+# postexp_tui/vectors, postexp_tui/echoes and postexp_tui/poststage.
+# Create echoes.yaml in <project>/presets/ or ~/.postexp-tui/ to append/override.
+echoes: []

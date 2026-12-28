@@ -1,0 +1,6 @@
+PySide6>=6.5
+capstone>=5.0
+pyelftools>=0.30
+pefile>=2023.2.7
+macholib>=1.16
+PyYAML>=6.0

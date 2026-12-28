@@ -1,0 +1,8 @@
+include README.md
+include requirements.txt
+include requirements-dev.txt
+include heap-tui.spec
+include main.py
+recursive-include heap_tui/presets *.yaml
+recursive-include tests *.py
+recursive-include scripts *.sh

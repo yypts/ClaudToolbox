@@ -1,0 +1,525 @@
+version: 1
+# Sink rules use call-site metadata: callee simple/full expression, import
+# module hint, receiver, and argument text.  Built-in rules can be overridden
+# by id in ~/.audit-tui/rules/sinks.yaml.  This is pattern matching, not data
+# flow: a Sink is a suspicious call site until a taint path is generated.
+#
+# name regexes match the simple callee name, expression regexes the normalized
+# full call target, modules/receivers constrain import/receiver context,
+# arg_patterns require a matching argument, nonliteral_arg rejects all-literal
+# calls, and literal_severity downgrades intentionally constant arguments.
+rules:
+  # ------------------------------------------------------------------ code execution
+  - id: js-eval
+    languages: [js, ts]
+    category: code_exec
+    severity: critical
+    names: ['^eval$']
+    literal_severity: info
+    notes: "直接 eval 调用；字符串字面量降级为 info"
+  - id: js-function-constructor
+    languages: [js, ts]
+    category: code_exec
+    severity: high
+    names: ['^Function$']
+    literal_severity: info
+    notes: "动态 Function 构造；仅构造器调用"
+  - id: js-timeout-string
+    languages: [js, ts]
+    category: code_exec
+    severity: medium
+    names: ['^(?:setTimeout|setInterval)$']
+    first_arg_must_be_string: true
+    notes: "字符串参数会按代码执行；回调函数不标为 sink"
+  - id: py-eval-exec-compile
+    languages: [py]
+    category: code_exec
+    severity: critical
+    names: ['^(?:eval|exec|compile|__import__)$']
+    literal_severity: info
+    notes: "Python 动态代码执行/导入；字面量降级"
+  - id: php-code-exec
+    languages: [php]
+    category: code_exec
+    severity: critical
+    names: ['^(?:eval|create_function|assert)$']
+    literal_severity: info
+    notes: "PHP 动态代码执行"
+  - id: ruby-code-exec
+    languages: [rb]
+    category: code_exec
+    severity: critical
+    names: ['^(?:eval|instance_eval|class_eval)$']
+    literal_severity: info
+  - id: java-script-engine
+    languages: [java]
+    category: code_exec
+    severity: critical
+    names: ['^(?:eval|parseExpression|parse)$']
+    modules: ['(?:javax\.script|jdk\.nashorn|org\.mvel|ognl|org\.springframework\.expression|freemarker)']
+    notes: "ScriptEngine/EL/OGNL/SpEL 等表达式求值"
+  - id: go-plugin-open
+    languages: [go]
+    category: code_exec
+    severity: high
+    names: ['^Open$']
+    modules: ['^plugin$']
+    notes: "plugin.Open 加载本地共享库"
+
+  # ------------------------------------------------------------------ command execution
+  - id: js-child-process
+    languages: [js, ts]
+    category: command_exec
+    severity: high
+    names: ['^(?:exec|execSync|spawn|spawnSync|execFile|execFileSync|fork)$']
+    modules: ['^(?:node:)?child_process$']
+    notes: "child_process 命令执行"
+  - id: py-os-command
+    languages: [py]
+    category: command_exec
+    severity: high
+    names: ['^(?:system|popen|execv|execve|execl|execvp|execlp|execle|execvpe|spawnl|spawnv)$']
+    modules: ['^(?:os|posix)$']
+    notes: "os.system/popen/exec* 命令执行"
+  - id: py-subprocess
+    languages: [py]
+    category: command_exec
+    severity: high
+    names: ['^(?:run|call|check_call|check_output|Popen|getoutput|getstatusoutput)$']
+    modules: ['^subprocess$']
+    notes: "subprocess 族调用"
+  - id: php-command
+    languages: [php]
+    category: command_exec
+    severity: high
+    names: ['^(?:system|exec|shell_exec|passthru|popen|proc_open)$']
+    notes: "PHP 命令执行函数"
+  - id: java-runtime-exec
+    languages: [java]
+    category: command_exec
+    severity: high
+    names: ['^exec$']
+    notes: "Runtime.exec"
+  - id: java-process-builder
+    languages: [java]
+    category: command_exec
+    severity: high
+    expressions: ['ProcessBuilder.*\.start$']
+  - id: go-os-exec
+    languages: [go]
+    category: command_exec
+    severity: high
+    names: ['^(?:Command|CommandContext)$']
+    modules: ['^(?:os/exec)$']
+    notes: "os/exec.Command"
+  - id: ruby-system
+    languages: [rb]
+    category: command_exec
+    severity: high
+    names: ['^(?:system|exec|spawn)$']
+  - id: c-system-popen
+    languages: [c, cpp]
+    category: command_exec
+    severity: high
+    names: ['^(?:system|popen)$']
+
+  # ------------------------------------------------------------------ file read
+  - id: js-fs-read
+    languages: [js, ts]
+    category: file_read
+    severity: medium
+    names: ['^(?:readFile|readFileSync|createReadStream|readdir|readdirSync)$']
+    modules: ['^(?:node:)?fs(?:/promises)?$']
+  - id: py-open-read
+    languages: [py]
+    category: file_read
+    severity: medium
+    names: ['^open$']
+    notes: "open()；写模式另外匹配 file_write"
+  - id: py-pathlib-read
+    languages: [py]
+    category: file_read
+    severity: medium
+    names: ['^(?:read_text|read_bytes)$']
+  - id: php-file-read
+    languages: [php]
+    category: file_read
+    severity: medium
+    names: ['^(?:file_get_contents|fopen|readfile|file|parse_ini_file)$']
+  - id: java-file-read
+    languages: [java]
+    category: file_read
+    severity: medium
+    names: ['^(?:FileInputStream|FileReader|readAllBytes|readAllLines|readString|lines)$']
+  - id: go-file-read
+    languages: [go]
+    category: file_read
+    severity: medium
+    names: ['^(?:Open|OpenFile|ReadFile)$']
+    modules: ['^(?:os|io/ioutil)$']
+
+  # ------------------------------------------------------------------ file write
+  - id: js-fs-write
+    languages: [js, ts]
+    category: file_write
+    severity: medium
+    names: ['^(?:writeFile|writeFileSync|appendFile|appendFileSync|createWriteStream)$']
+    modules: ['^(?:node:)?fs(?:/promises)?$']
+  - id: py-open-write
+    languages: [py]
+    category: file_write
+    severity: medium
+    names: ['^open$']
+    arg_patterns: ['(?i)["''][wax][b+]*["'']']
+    notes: "open(..., 'w'/'a'/'x')"
+  - id: py-pathlib-write
+    languages: [py]
+    category: file_write
+    severity: medium
+    names: ['^(?:write_text|write_bytes)$']
+  - id: php-file-write
+    languages: [php]
+    category: file_write
+    severity: medium
+    names: ['^(?:file_put_contents|fwrite|fputs)$']
+  - id: java-file-write
+    languages: [java]
+    category: file_write
+    severity: medium
+    names: ['^(?:FileOutputStream|FileWriter|write|writeString)$']
+  - id: go-file-write
+    languages: [go]
+    category: file_write
+    severity: medium
+    names: ['^(?:Create|WriteFile)$']
+    modules: ['^(?:os|io/ioutil)$']
+
+  # ------------------------------------------------------------------ file delete
+  - id: js-fs-delete
+    languages: [js, ts]
+    category: file_delete
+    severity: medium
+    names: ['^(?:unlink|unlinkSync|rm|rmSync|rmdir|rmdirSync)$']
+    modules: ['^(?:node:)?fs(?:/promises)?$']
+  - id: py-delete
+    languages: [py]
+    category: file_delete
+    severity: medium
+    names: ['^(?:remove|unlink|rmtree|rmdir)$']
+    modules: ['^(?:os|shutil|pathlib)$']
+  - id: php-delete
+    languages: [php]
+    category: file_delete
+    severity: medium
+    names: ['^(?:unlink|rmdir)$']
+  - id: java-delete
+    languages: [java]
+    category: file_delete
+    severity: medium
+    names: ['^(?:delete|deleteOnExit)$']
+  - id: go-delete
+    languages: [go]
+    category: file_delete
+    severity: medium
+    names: ['^(?:Remove|RemoveAll)$']
+    modules: ['^(?:os)$']
+
+  # ------------------------------------------------------------------ path traversal (compound sink)
+  - id: js-fs-path-traversal
+    languages: [js, ts]
+    category: path_traversal
+    severity: high
+    names: ['^(?:readFile|readFileSync|writeFile|writeFileSync|createReadStream|createWriteStream|open|stat|access)$']
+    modules: ['^(?:node:)?fs(?:/promises)?$']
+    nonliteral_arg: true
+    notes: "文件操作使用动态路径；与 file_read/file_write 同时存在"
+  - id: py-path-open-traversal
+    languages: [py]
+    category: path_traversal
+    severity: high
+    names: ['^(?:open|read_text|read_bytes|write_text|write_bytes)$']
+    nonliteral_arg: true
+    notes: "open/Path 使用动态路径"
+  - id: php-path-traversal
+    languages: [php]
+    category: path_traversal
+    severity: high
+    names: ['^(?:file_get_contents|file_put_contents|fopen|readfile|include|require)$']
+    nonliteral_arg: true
+  - id: java-file-path-traversal
+    languages: [java]
+    category: path_traversal
+    severity: high
+    names: ['^(?:File|FileInputStream|FileOutputStream|Paths|Path|readAllBytes)$']
+    nonliteral_arg: true
+  - id: go-file-path-traversal
+    languages: [go]
+    category: path_traversal
+    severity: high
+    names: ['^(?:Open|OpenFile|Create|ReadFile|WriteFile)$']
+    modules: ['^(?:os|io/ioutil)$']
+    nonliteral_arg: true
+
+  # ------------------------------------------------------------------ deserialization
+  - id: js-json-parse
+    languages: [js, ts]
+    category: deserialization
+    severity: low
+    expressions: ['^JSON\.parse$']
+    notes: "JSON.parse 默认低严重度"
+  - id: js-node-serialize
+    languages: [js, ts]
+    category: deserialization
+    severity: critical
+    names: ['^(?:unserialize)$']
+    modules: ['(?:node-serialize|serialize-to-js)']
+  - id: py-pickle-yaml
+    languages: [py]
+    category: deserialization
+    severity: critical
+    names: ['^(?:loads|load|open)$']
+    modules: ['^(?:pickle|_pickle|marshal|shelve|yaml)$']
+    notes: "pickle/marshal/shelve/yaml.load；SafeLoader 不匹配"
+  - id: php-unserialize
+    languages: [php]
+    category: deserialization
+    severity: critical
+    names: ['^unserialize$']
+  - id: java-deserialization
+    languages: [java]
+    category: deserialization
+    severity: critical
+    names: ['^(?:readObject|fromXML|readUnshared)$']
+  - id: go-gob-decode
+    languages: [go]
+    category: deserialization
+    severity: high
+    names: ['^Decode$']
+    modules: ['^encoding/gob$']
+
+  # ------------------------------------------------------------------ template injection
+  - id: js-template-compile
+    languages: [js, ts]
+    category: template_injection
+    severity: high
+    names: ['^(?:compile|render|renderFile|handlebars)$']
+    modules: ['^(?:handlebars|ejs|pug|nunjucks)$']
+  - id: py-template-injection
+    languages: [py]
+    category: template_injection
+    severity: high
+    names: ['^(?:render_template_string|Template|from_string)$']
+    modules: ['^(?:flask|jinja2)$']
+  - id: php-template-injection
+    languages: [php]
+    category: template_injection
+    severity: high
+    names: ['^render$']
+    notes: "Twig/Blade 模板渲染；需结合路径判断"
+  - id: java-template-injection
+    languages: [java]
+    category: template_injection
+    severity: high
+    names: ['^(?:parseExpression|process|evaluate)$']
+    modules: ['(?:freemarker|spel|springframework\.expression)']
+  - id: go-template
+    languages: [go]
+    category: template_injection
+    severity: medium
+    names: ['^(?:New|Must)$']
+    modules: ['^text/template$']
+
+  # ------------------------------------------------------------------ SQL injection
+  - id: js-sql-sink
+    languages: [js, ts]
+    category: sql_injection
+    severity: high
+    names: ['^(?:query|execute|exec|raw|rawQuery)$']
+    arg_patterns: ['(?is)\b(?:select|insert|update|delete|drop|alter|create|replace)\b']
+    nonliteral_arg: true
+    notes: "SQL 样式参数且含拼接/变量"
+  - id: py-sql-sink
+    languages: [py]
+    category: sql_injection
+    severity: high
+    names: ['^(?:execute|executemany|executescript|query|raw)$']
+    arg_patterns: ['(?is)\b(?:select|insert|update|delete|drop|alter|create|replace)\b']
+    nonliteral_arg: true
+  - id: php-sql-sink
+    languages: [php]
+    category: sql_injection
+    severity: high
+    names: ['^(?:query|exec|mysqli_query|mysqli_real_query|pg_query)$']
+    arg_patterns: ['(?is)\b(?:select|insert|update|delete|drop|alter|create|replace)\b']
+    nonliteral_arg: true
+  - id: java-sql-sink
+    languages: [java]
+    category: sql_injection
+    severity: high
+    names: ['^(?:execute|executeQuery|executeUpdate|executeLargeUpdate|createQuery|createNativeQuery)$']
+    arg_patterns: ['(?is)\b(?:select|insert|update|delete|drop|alter|create|replace)\b']
+    nonliteral_arg: true
+  - id: go-sql-sink
+    languages: [go]
+    category: sql_injection
+    severity: high
+    names: ['^(?:Query|QueryContext|QueryRow|QueryRowContext|Exec|ExecContext)$']
+    arg_patterns: ['(?is)\b(?:select|insert|update|delete|drop|alter|create|replace)\b']
+    nonliteral_arg: true
+
+  # ------------------------------------------------------------------ XSS
+  - id: js-xss-sink
+    languages: [js, ts]
+    category: xss
+    severity: high
+    expressions: ['^(?:document|window\.document)\.(?:write|writeln)$']
+  - id: java-xss-response-writer
+    languages: [java]
+    category: xss
+    severity: high
+    expressions: ['\.getWriter\(\)\.(?:print|println|write)$']
+    notes: "Servlet response.getWriter().print/println/write 输出"
+  - id: py-xss-sink
+    languages: [py]
+    category: xss
+    severity: high
+    names: ['^(?:mark_safe|Markup)$']
+    modules: ['^(?:markupsafe|django\.utils\.safestring)$']
+  - id: php-xss-sink
+    languages: [php]
+    category: xss
+    severity: high
+    names: ['^(?:printf|vprintf)$']
+    notes: "echo/print 由输出语句检测补充"
+  - id: go-xss-sink
+    languages: [go]
+    category: xss
+    severity: high
+    expressions: ['^(?:template\.HTML|template\.JS|template\.URL)$']
+
+  # ------------------------------------------------------------------ SSRF
+  - id: js-fetch
+    languages: [js, ts]
+    category: ssrf
+    severity: high
+    names: ['^fetch$']
+    notes: "fetch 调用；仅当参数可追溯到污点源时形成路径"
+  - id: js-axios
+    languages: [js, ts]
+    category: ssrf
+    severity: high
+    names: ['^(?:get|post|put|patch|delete|request)$']
+    modules: ['^(?:axios)$']
+  - id: js-http-request
+    languages: [js, ts]
+    category: ssrf
+    severity: high
+    names: ['^(?:request|get)$']
+    modules: ['^(?:node:)?(?:http|https)$']
+  - id: py-requests-ssrf
+    languages: [py]
+    category: ssrf
+    severity: high
+    names: ['^(?:get|post|put|delete|request|head|options)$']
+    modules: ['^(?:requests|httpx|aiohttp)$']
+  - id: py-urllib-ssrf
+    languages: [py]
+    category: ssrf
+    severity: high
+    expressions: ['^(?:urllib\.request\.)?urlopen$']
+    modules: ['^(?:urllib\.request)$']
+  - id: php-curl
+    languages: [php]
+    category: ssrf
+    severity: high
+    names: ['^(?:curl_exec|curl_multi_exec)$']
+  - id: java-http-ssrf
+    languages: [java]
+    category: ssrf
+    severity: high
+    names: ['^(?:execute|openConnection|openStream)$']
+    modules: ['(?:java\.net|java\.net\.http|org\.apache\.httpclient|okhttp)']
+  - id: go-http-ssrf
+    languages: [go]
+    category: ssrf
+    severity: high
+    names: ['^(?:Get|Post|Head|PostForm)$']
+    modules: ['^net/http$']
+
+  # ------------------------------------------------------------------ open redirect
+  - id: js-redirect
+    languages: [js, ts]
+    category: open_redirect
+    severity: medium
+    names: ['^redirect$']
+  - id: py-redirect
+    languages: [py]
+    category: open_redirect
+    severity: medium
+    names: ['^redirect$']
+  - id: php-redirect
+    languages: [php]
+    category: open_redirect
+    severity: medium
+    names: ['^header$']
+    arg_patterns: ['(?i)location\s*:']
+  - id: java-redirect
+    languages: [java]
+    category: open_redirect
+    severity: medium
+    names: ['^sendRedirect$']
+  - id: go-redirect
+    languages: [go]
+    category: open_redirect
+    severity: medium
+    names: ['^Redirect$']
+    modules: ['^net/http$']
+
+  # ------------------------------------------------------------------ LDAP / XPath and logging
+  - id: js-ldap-xpath
+    languages: [js, ts]
+    category: ldap
+    severity: high
+    names: ['^(?:search|bind|evaluate)$']
+    modules: ['(?:ldapjs|xpath|xmldom|xpath\\.select)']
+  - id: py-ldap
+    languages: [py]
+    category: ldap
+    severity: high
+    names: ['^(?:search|bind)$']
+    modules: ['^ldap3$']
+  - id: py-xpath
+    languages: [py]
+    category: xpath
+    severity: high
+    names: ['^(?:xpath|evaluate)$']
+    modules: ['^(?:lxml|xml\.etree)$']
+  - id: js-log-injection
+    languages: [js, ts]
+    category: log_injection
+    severity: low
+    names: ['^log$']
+    receivers: ['^console$']
+  - id: py-log-injection
+    languages: [py]
+    category: log_injection
+    severity: low
+    names: ['^(?:debug|info|warning|warn|error|critical|exception|log)$']
+    modules: ['^(?:logging|loguru)$']
+  - id: php-log-injection
+    languages: [php]
+    category: log_injection
+    severity: low
+    names: ['^error_log$']
+  - id: java-log-injection
+    languages: [java]
+    category: log_injection
+    severity: low
+    names: ['^(?:info|debug|warn|error|trace|log)$']
+    receivers: ['^(?:log|logger|LOG|LOGGER)$']
+  - id: go-log-injection
+    languages: [go]
+    category: log_injection
+    severity: low
+    names: ['^(?:Printf|Println|Print)$']
+    modules: ['^(?:log)$']

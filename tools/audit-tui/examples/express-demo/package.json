@@ -1,0 +1,7 @@
+{
+  "name": "audit-tui-express-demo",
+  "private": true,
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

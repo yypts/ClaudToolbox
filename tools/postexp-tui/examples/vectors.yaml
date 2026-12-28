@@ -1,0 +1,21 @@
+# Example user overlay. Copy to ~/.postexp-tui/vectors.yaml (or <project>/presets/vectors.yaml)
+# and restart postexp-tui. Entries with an existing id replace the built-in
+# object; new ids are appended and indexed for panels, completion, search and
+# recommendations.
+vectors:
+  - id: custom-redis-memory-stats
+    name: 自定义 MEMORY STATS 探测
+    service: redis
+    stage: probe
+    category: 自定义示例
+    skeleton: |
+      MEMORY STATS
+    description: 读取 Redis 内存统计的示例骨架；仅字符串，不发送命令。
+    injection_use: 作为内存占用与碎片线索的自定义探测项。
+    prerequisites:
+      - Redis 4.0+
+      - 认证与 ACL 允许 MEMORY 命令
+    version_notes: MEMORY STATS 自 Redis 4.0+ 提供；字段随版本变化。
+    risk_note: 只读骨架；可能带来少量统计开销，本工具不执行。
+    priority: 0.3
+    tags: [example, memory]

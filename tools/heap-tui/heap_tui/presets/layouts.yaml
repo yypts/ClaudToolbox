@@ -1,0 +1,35 @@
+# heap-tui 快速布局模板（仅堆操作骨架，不含 exploit 代码）
+# 每步只允许 malloc / free / edit / clear_key 等纯模型操作。
+layouts:
+  - id: tcache_two_free
+    name: "两 tcachable chunk + 一 free"
+    description: "分配两个 0x40 请求的 chunk（chunk size 0x50），再 free(0)：0 进入 tcache[5]。"
+    steps:
+      - malloc(0x40)
+      - malloc(0x40)
+      - free(0)
+  - id: fastbin_dup
+    name: "fastbin dup 布局"
+    description: "malloc(0x60)×3 后 free(0)→free(1)→free(0)。2.23 可直接形成 fastbin 环；2.26+ 需先绕过 tcache（关闭 tcache 或先填满 7 个），否则会被 tcache/tcache_key 拦截。"
+    steps:
+      - malloc(0x60)
+      - malloc(0x60)
+      - malloc(0x60)
+      - free(0)
+      - free(1)
+      - free(0)
+  - id: unsorted_bin_leak
+    name: "unsorted bin 泄露布局"
+    description: "malloc(0x500) 后再分配一个小块作隔离，free(0) 使 0 进入 unsorted；随后可在分析面板查看 Unsorted Bin Leak。"
+    steps:
+      - malloc(0x500)
+      - malloc(0x20)
+      - free(0)
+  - id: off_by_null
+    name: "off-by-null 布局"
+    description: "分配三个 0x100 请求的 chunk 并释放中间块 1，形成可供 prev_size/prev_inuse 改写的相邻布局；仅骨架，不包含 off-by-null 写操作。"
+    steps:
+      - malloc(0x100)
+      - malloc(0x100)
+      - malloc(0x100)
+      - free(1)

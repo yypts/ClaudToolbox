@@ -1,0 +1,131 @@
+version: 1
+# Sanitizer identification is name/expression matching plus context.  Findings
+# are deliberately conservative: a name match lowers path confidence and is
+# recorded, but is never treated as proof that data is safe.
+rules:
+  - id: js-html-escape
+    name: "HTML/URL escape"
+    languages: [js, ts]
+    patterns:
+      - '\bescapeHtml\b'
+      - '\bencodeURIComponent\b'
+      - '\bvalidator\.escape\b'
+      - '\bDOMPurify\.sanitize\b'
+      - '\bxss\b'
+    neutralizes: [xss]
+    confidence: high
+  - id: js-numeric-coercion
+    name: "parseInt/parseFloat"
+    languages: [js, ts]
+    patterns:
+      - '\bparseInt\b'
+      - '\bparseFloat\b'
+    neutralizes: [xss, sql_injection, open_redirect]
+    confidence: low
+    notes: "仅在数字上下文成立"
+  - id: py-html-escape
+    name: "Python HTML escape"
+    languages: [py]
+    patterns:
+      - '\bhtml\.escape\b'
+      - '\bmarkupsafe\.escape\b'
+      - '\bbleach\.clean\b'
+    neutralizes: [xss]
+    confidence: high
+  - id: py-shell-quote
+    name: "shlex.quote"
+    languages: [py]
+    patterns:
+      - '\bshlex\.quote\b'
+    neutralizes: [command_exec]
+    confidence: high
+  - id: py-path-base
+    name: "os.path.basename"
+    languages: [py]
+    patterns:
+      - '\bos\.path\.basename\b'
+      - '\bpathlib\.Path\([^)]*\)\.name\b'
+    neutralizes: [path_traversal]
+    confidence: high
+  - id: php-html-escape
+    name: "PHP HTML escape"
+    languages: [php]
+    patterns:
+      - '\bhtmlspecialchars\b'
+      - '\bhtmlentities\b'
+      - '\bstrip_tags\b'
+    neutralizes: [xss]
+    confidence: high
+  - id: php-sql-escape
+    name: "PHP SQL escape"
+    languages: [php]
+    patterns:
+      - '\baddslashes\b'
+      - '\bmysqli_real_escape_string\b'
+      - '\bmysql_real_escape_string\b'
+    neutralizes: [sql_injection]
+    confidence: medium
+  - id: php-numeric
+    name: "intval/floatval"
+    languages: [php]
+    patterns:
+      - '\bintval\b'
+      - '\bfloatval\b'
+    neutralizes: [xss, sql_injection, command_exec, open_redirect]
+    confidence: low
+    notes: "仅在数字上下文成立"
+  - id: php-shell-escape
+    name: "escapeshellarg/cmd"
+    languages: [php]
+    patterns:
+      - '\bescapeshellarg\b'
+      - '\bescapeshellcmd\b'
+    neutralizes: [command_exec]
+    confidence: high
+  - id: php-path-base
+    name: "basename"
+    languages: [php]
+    patterns:
+      - '\bbasename\b'
+    neutralizes: [path_traversal]
+    confidence: high
+  - id: java-html-escape
+    name: "Java HTML escape"
+    languages: [java]
+    patterns:
+      - '\bHtmlUtils\.htmlEscape\b'
+      - '\bStringEscapeUtils\.escapeHtml[0-9]*\b'
+      - '\bStringEscapeUtils\.escapeXml[0-9]*\b'
+    neutralizes: [xss]
+    confidence: high
+  - id: java-prepared-statement
+    name: "PreparedStatement"
+    languages: [java]
+    patterns:
+      - '\bPreparedStatement\b'
+    neutralizes: [sql_injection]
+    confidence: high
+    notes: "参数化语句，非普通函数名匹配"
+  - id: go-html-template
+    name: "go html/template escaping"
+    languages: [go]
+    patterns:
+      - 'html/template'
+      - '\btemplate\.HTMLEscapeString\b'
+    neutralizes: [xss]
+    confidence: medium
+    notes: "html/template 自动转义；text/template 不在内"
+  - id: go-atoi
+    name: "strconv.Atoi"
+    languages: [go]
+    patterns:
+      - '\bstrconv\.Atoi\b'
+    neutralizes: [xss, sql_injection, open_redirect]
+    confidence: low
+  - id: go-path-base
+    name: "filepath.Base"
+    languages: [go]
+    patterns:
+      - '\bfilepath\.Base\b'
+    neutralizes: [path_traversal]
+    confidence: high

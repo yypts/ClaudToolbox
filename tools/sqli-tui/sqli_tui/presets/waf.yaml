@@ -1,0 +1,92 @@
+# WAF bypass replacement presets.
+# A profile is an ordered list of rules.  Applying a profile never changes the
+# SQL input; the result is shown in the separate WAF result box.
+#
+# Rule modes:
+#   literal, regex, urlencode, double_urlencode, alternate_case, html_escape
+# Regex flags: IGNORECASE, MULTILINE, DOTALL, VERBOSE.
+# User overrides: project presets/waf.yaml or ~/.sqli-tui/waf.yaml.
+# Same profile name replaces the built-in; new names append.
+
+- name: "space_comment"
+  title: "空格 → /**/"
+  description: "把空格替换成内联块注释，适用于支持 /* */ 的 MySQL、MSSQL、PostgreSQL、Oracle 和 SQLite。"
+  rules:
+    - mode: "literal"
+      pattern: " "
+      replacement: "/**/"
+      description: "内联注释替代空格"
+
+- name: "space_comment_case"
+  title: "空格 → /**/ + 关键字大小写交替"
+  description: "空格注释化，并把常见 SQL 关键字变成 SeLeCt 形式，规避大小写/空格签名。"
+  rules:
+    - mode: "alternate_case"
+      pattern: '\b(?:SELECT|UNION|FROM|WHERE|AND|OR|ORDER|BY|GROUP|HAVING|LIMIT|INSERT|UPDATE|DELETE|SLEEP|BENCHMARK|WAITFOR|INFORMATION_SCHEMA|SQLITE_VERSION)\b'
+      flags: ["IGNORECASE"]
+    - mode: "literal"
+      pattern: " "
+      replacement: "/**/"
+
+- name: "keyword_case"
+  title: "仅关键字大小写交替"
+  description: "把常见 SQL 关键字变成交替大小写，不改变空格和符号。"
+  rules:
+    - mode: "alternate_case"
+      pattern: '\b(?:SELECT|UNION|FROM|WHERE|AND|OR|ORDER|BY|GROUP|HAVING|LIMIT|INSERT|UPDATE|DELETE|SLEEP|BENCHMARK|WAITFOR|INFORMATION_SCHEMA|SQLITE_VERSION)\b'
+      flags: ["IGNORECASE"]
+
+- name: "space_plus"
+  title: "空格 → +"
+  description: "把空格替换为加号，适合经过 application/x-www-form-urlencoded 解码的输入位置。"
+  rules:
+    - mode: "literal"
+      pattern: " "
+      replacement: "+"
+
+- name: "space_tab"
+  title: "空格 → %09"
+  description: "把空格替换为 URL 编码的制表符 %09，适合双重解码或后端会再次 URL 解码的场景。"
+  rules:
+    - mode: "literal"
+      pattern: " "
+      replacement: "%09"
+
+- name: "space_newline"
+  title: "空格 → %0a"
+  description: "把空格替换为 URL 编码的换行 %0a，用于绕过按空格切分关键字的简单过滤。"
+  rules:
+    - mode: "literal"
+      pattern: " "
+      replacement: "%0a"
+
+- name: "urlencode"
+  title: "URL 编码（保留字母数字）"
+  description: "对空格、引号、括号和注释符做 URL 编码；字母、数字和 _.-~ 保持不变。"
+  rules:
+    - mode: "urlencode"
+
+- name: "double_urlencode"
+  title: "双重 URL 编码"
+  description: "连续做两次 URL 编码，百分号本身会变成 %25；适合入口会先解码一次的场景。"
+  rules:
+    - mode: "double_urlencode"
+
+- name: "html_entity"
+  title: "HTML 实体编码"
+  description: "把引号、尖括号、& 替换为 HTML 实体，用于特定过滤器或存储型输入场景。"
+  rules:
+    - mode: "html_escape"
+
+- name: "mysql_version_comment"
+  title: "MySQL 版本内联注释 + 空格注释"
+  description: "用 /*!50000KEYWORD*/ 包裹关键字并把空格换成 /**/；仅适用于 MySQL/MariaDB 及兼容版本注释的实现。"
+  rules:
+    - mode: "regex"
+      pattern: '\b(SELECT|UNION|FROM|WHERE|AND|OR|ORDER|BY|GROUP|HAVING|LIMIT|SLEEP|BENCHMARK)\b'
+      replacement: '/*!50000\1*/'
+      flags: ["IGNORECASE"]
+      description: "MySQL 版本条件注释"
+    - mode: "literal"
+      pattern: " "
+      replacement: "/**/"

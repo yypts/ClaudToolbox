@@ -1,0 +1,21 @@
+# ${TITLE}
+# 变换链 ${CHAIN_ID} · 步骤 ${ORDER}/${TOTAL} · 置信度 ${CONFIDENCE}
+# ${ALGORITHM} ${DIRECTION}逆运算，${ROUNDS} 轮，密钥 ${KEY_BITS} bit；S-box 表 ${SBOX_ID}
+# 说明：按 PKCS#7 去填充；若目标二进制使用零填充/自定义 padding 或魔改轮函数，需人工调整。
+
+SBOX = bytes.fromhex("${SBOX_HEX}")  # 提取的 S-box，供核对/手工展开
+KEY = bytes.fromhex("${KEY_HEX}")${KEY_COMMENT}
+IV = bytes.fromhex("${IV_HEX}")${IV_COMMENT}
+ROUNDS = ${ROUNDS}
+
+def ${FUNC_NAME}(data: bytes) -> bytes:
+    from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+    cipher = Cipher(algorithms.AES(KEY), ${MODE_INIT})
+    dec = cipher.decryptor()
+    padded = dec.update(data) + dec.finalize()
+    if not padded:
+        return padded
+    pad_len = padded[-1]
+    if pad_len < 1 or pad_len > 16 or padded[-pad_len:] != bytes([pad_len]) * pad_len:
+        raise ValueError("PKCS#7 padding 校验失败；请确认目标的 padding 策略")
+    return padded[:-pad_len]

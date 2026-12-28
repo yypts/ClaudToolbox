@@ -1,0 +1,4 @@
+# Runtime dependencies (portable bundle includes them under lib/).
+PySide6>=6.5
+PyYAML>=6.0,<7.0
+javaobj-py3>=0.6,<0.7

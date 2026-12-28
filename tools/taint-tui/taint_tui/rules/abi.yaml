@@ -1,0 +1,72 @@
+version: 1
+architectures:
+  x86_64:
+    word_size: 8
+    arg_regs: [rdi, rsi, rdx, rcx, r8, r9]
+    return_reg: rax
+    stack_arg_start: 6
+    callee_stack_first_offset: 8
+    caller_stack_base: 0
+    caller_saved: [rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11]
+    callee_saved: [rbx, rbp, r12, r13, r14, r15]
+    stack_pointer: rsp
+    frame_pointer: rbp
+  x86:
+    word_size: 4
+    arg_regs: []
+    return_reg: eax
+    stack_arg_start: 0
+    callee_stack_first_offset: 4
+    caller_stack_base: 0
+    caller_saved: [eax, ecx, edx]
+    callee_saved: [ebx, esi, edi, ebp]
+    stack_pointer: esp
+    frame_pointer: ebp
+  aarch64:
+    word_size: 8
+    arg_regs: [x0, x1, x2, x3, x4, x5, x6, x7]
+    return_reg: x0
+    stack_arg_start: 8
+    callee_stack_first_offset: 0
+    caller_stack_base: 0
+    caller_saved: [x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16, x17, x18, x30]
+    callee_saved: [x19, x20, x21, x22, x23, x24, x25, x26, x27, x28, x29]
+    stack_pointer: sp
+    frame_pointer: x29
+    link_register: x30
+  arm:
+    word_size: 4
+    arg_regs: [r0, r1, r2, r3]
+    return_reg: r0
+    stack_arg_start: 4
+    callee_stack_first_offset: 0
+    caller_stack_base: 0
+    caller_saved: [r0, r1, r2, r3, r12, lr]
+    callee_saved: [r4, r5, r6, r7, r8, r9, r10, r11]
+    stack_pointer: sp
+    frame_pointer: r11
+    link_register: lr
+  mips:
+    word_size: 4
+    arg_regs: [a0, a1, a2, a3]
+    return_reg: v0
+    stack_arg_start: 4
+    callee_stack_first_offset: 16
+    caller_stack_base: 16
+    caller_saved: [a0, a1, a2, a3, t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, v0, v1, ra]
+    callee_saved: [s0, s1, s2, s3, s4, s5, s6, s7, gp, sp, fp, ra]
+    stack_pointer: sp
+    frame_pointer: fp
+    link_register: ra
+  riscv:
+    word_size: 8
+    arg_regs: [a0, a1, a2, a3, a4, a5, a6, a7]
+    return_reg: a0
+    stack_arg_start: 8
+    callee_stack_first_offset: 0
+    caller_stack_base: 0
+    caller_saved: [ra, t0, t1, t2, t3, t4, t5, t6, a0, a1, a2, a3, a4, a5, a6, a7]
+    callee_saved: [s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11]
+    stack_pointer: sp
+    frame_pointer: s0
+    link_register: ra

@@ -1,0 +1,32 @@
+format: dotnet
+default:
+  triggers:
+    - OnDeserializing
+    - OnDeserialized
+    - IDeserializationCallback.OnDeserialization
+    - Finalize
+  note: |
+    BinaryFormatter 反序列化期间会调用带 [OnDeserializing]/[OnDeserialized] 特性的方法；
+    实现 IDeserializationCallback 的类型在反序列化完成后收到 OnDeserialization()。Finalize 依赖 GC，不可靠。
+    本工具不构造 BinaryFormatter 对象记录，只解析用户提供载荷的头部、做字符串参数替换。
+classes:
+  "System.Collections.Generic.SortedSet`1":
+    triggers: ["OnDeserialization", "comparer.Compare"]
+    note: |
+      TypeConfuseDelegate 利用 SortedSet 的比较器在反序列化时触发委托调用；需 .NET 目标与合适委托类型。
+  "System.Windows.Data.ObjectDataProvider":
+    triggers: ["OnDeserialized", "MethodParameters"]
+    note: |
+      通过 ObjectDataProvider 的 MethodParameters/ConstructorParameters 与反序列化回调触发方法调用；WPF 依赖，行为随 .NET Framework 版本变化。
+  "System.Data.Services.Internal.ExpandedWrapper`2":
+    triggers: ["OnDeserialized"]
+    note: |
+      常与 ObjectDataProvider 组合用于类型混淆；仅作骨架提示。
+  "System.Workflow.ComponentModel.Serialization.ActivitySurrogateSelector":
+    triggers: ["OnDeserialized", "GetObjectData"]
+    note: |
+      历史 .NET 链组件，依赖 System.WorkflowServices 等程序集。
+  "WindowsIdentity":
+    triggers: ["IDeserializationCallback.OnDeserialization"]
+    note: |
+      历史 WindowsIdentity 链，仅在特定 .NET Framework/Windows 环境适用；本工具不包含实现。

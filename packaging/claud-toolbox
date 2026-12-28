@@ -1,0 +1,7 @@
+#!/bin/sh
+# Flatpak entry point for ClaudToolbox.
+set -eu
+DIR=/app/lib/claud-toolbox
+export PYTHONPATH="$DIR:$DIR/site-packages${PYTHONPATH:+:$PYTHONPATH}"
+export CLAUD_TOOLBOX_TOOLS="$DIR/tools"
+exec /usr/bin/python3 "$DIR/launcher.py" "$@"

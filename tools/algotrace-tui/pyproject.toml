@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "algotrace-tui"
+version = "0.1.0"
+description = "Authorized-analysis Qt 6 / PySide6 GUI for static transform-chain tracing, algorithm fingerprinting and Python skeleton generation."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "algotrace-tui contributors" }]
+keywords = ["reverse-engineering", "ctf", "PySide6", "gui", "static-analysis", "authorized-testing"]
+classifiers = [
+    "Environment :: X11 Applications",
+    "Intended Audience :: Information Technology",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+]
+dependencies = [
+    "PySide6>=6.5",
+    "capstone>=5.0",
+    "pyelftools>=0.30",
+    "pefile>=2023.2.7",
+    "macholib>=1.16",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23"]
+build = ["pyinstaller>=6.0"]
+
+[project.scripts]
+algotrace-tui = "algotrace_tui.main:main"
+
+[tool.setuptools.packages.find]
+include = ["algotrace_tui*"]
+
+[tool.setuptools.package-data]
+algotrace_tui = [
+    "rules/*.yaml",
+    "codegen/templates/*.tmpl",
+    "samples/*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::pytest.PytestDeprecationWarning",
+]

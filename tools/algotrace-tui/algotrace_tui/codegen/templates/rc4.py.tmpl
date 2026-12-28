@@ -1,0 +1,20 @@
+# ${TITLE}
+# 变换链 ${CHAIN_ID} · 步骤 ${ORDER}/${TOTAL} · 置信度 ${CONFIDENCE}
+# RC4（KSA + PRGA），正/逆运算相同（对称流密码）
+
+KEY = bytes.fromhex("${KEY_HEX}")${KEY_COMMENT}
+
+def ${FUNC_NAME}(data: bytes) -> bytes:
+    S = list(range(256))
+    j = 0
+    for i in range(256):
+        j = (j + S[i] + KEY[i % len(KEY)]) & 0xFF
+        S[i], S[j] = S[j], S[i]
+    i = j = 0
+    out = bytearray()
+    for byte in data:
+        i = (i + 1) & 0xFF
+        j = (j + S[i]) & 0xFF
+        S[i], S[j] = S[j], S[i]
+        out.append(byte ^ S[(S[i] + S[j]) & 0xFF])
+    return bytes(out)

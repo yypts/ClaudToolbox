@@ -1,0 +1,25 @@
+# 示例：追加一个最简通用引擎（演示 YAML 引擎定义）以及覆盖内置字段的写法。
+engines:
+  - id: demo
+    name: Demo 模板引擎
+    language: Text
+    family: jinja
+    primary_open: "{{"
+    primary_close: "}}"
+    probe_exprs:
+      - "{{7*7}}"
+    comment: "{# ... #}"
+    concat_pattern: "{a} + {b}"
+    attr_pattern: "{obj}.{attr}"
+    call_pattern: "{name}({args})"
+    keywords: [if, for, set]
+    syntax_variants:
+      - "{{7*7}}"
+      - "{{- 7*7 -}}"
+    sandbox_text: 示例引擎没有内置沙箱；是否允许求值完全取决于宿主。
+    filter_profile: jinja
+    supported_syntaxes: [mustache, jinja_stmt]
+# 覆盖内置引擎字段（取消注释即可体验）：
+#  - id: jinja2
+#    sandbox_notes: 自定义说明：本项目使用 SandboxedEnvironment，禁止 attr 与 map。
+#    probe_exprs: ["{{7*7}}", "{{self}}"]

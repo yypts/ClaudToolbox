@@ -1,0 +1,30 @@
+# Copy this file to ~/.ssrf-tui/transforms.yaml and restart ssrf-tui.
+# Only the declarative operations below are allowed; no Python is executed.
+transforms:
+  - id: custom_userinfo_example_net
+    name: 自定义 @ 前缀（example.net）
+    category: url_parse
+    description: 在 http(s) authority 前加入 example.net@，测试解析器取最后一个 @ 的差异。
+    applicable_when: [domain_whitelist, keyword_filter]
+    protocol_scope: [http, https]
+    output_protocols: [preserve]
+    risk_note: 需要目标按最后一个 @ 之后取主机；example.net 是占位主机，不保证与原目标等价。
+    example: http://example.net@127.0.0.1/
+    operation:
+      op: regex
+      pattern: '^(?P<scheme>https?://)'
+      replacement: '\g<scheme>example.net@'
+
+  - id: custom_probe_suffix
+    name: 自定义查询前探针后缀
+    category: custom
+    description: 在查询串、片段或 URL 末尾前插入 /custom-probe，用于验证重写/归一化规则；已以 / 结尾时不重复插入。
+    applicable_when: [regex_waf]
+    protocol_scope: [http, https]
+    risk_note: 自定义示例；仅添加路径后缀，不会发送请求。
+    example: http://127.0.0.1/admin/custom-probe
+    operation:
+      op: regex
+      pattern: '(?<!/)(?=\?|#|$)'
+      replacement: '/custom-probe'
+      count: 1

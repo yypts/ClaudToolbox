@@ -1,0 +1,179 @@
+version: 1
+# Entry rules are regexes evaluated against source lines (and, for
+# handler_mode: next_definition, the next function definition is used as the
+# handler).  Built-in contextual detectors add richer framework handling; a
+# custom rule with an existing id overrides the built-in rule.
+#
+# Named groups supported: route, method, handler.  route_template may use
+# {method}, {method_upper}, {route}, {handler}, {name}, {path}.
+# Kinds: http_route, cli, event_listener, scheduled, middleware, serverless,
+# exported_handler, main, direct_php.  Add rules in ~/.audit-tui/rules/entries.yaml.
+rules:
+  - id: js-express-route
+    languages: [js, ts]
+    kind: http_route
+    framework: express
+    pattern: |-
+      ^[ \t]*(?P<receiver>app|router|server)\.(?P<method>get|post|put|patch|delete|all)\(\s*(?P<quote>["'`])(?P<route>[^"'`]+)(?P=quote)\s*,\s*(?P<handler>[A-Za-z_$][\w$]*)
+    confidence: high
+    notes: "app/router HTTP method registration"
+  - id: js-express-middleware
+    languages: [js, ts]
+    kind: middleware
+    framework: express
+    pattern: |-
+      ^[ \t]*(?P<receiver>app|router)\.use\(\s*(?P<handler>[A-Za-z_$][\w$]*)
+    route_template: "middleware:{handler}"
+    confidence: high
+    notes: "app.use middleware"
+  - id: js-router-route
+    languages: [js, ts]
+    kind: http_route
+    framework: koa-fastify
+    pattern: |-
+      ^[ \t]*(?P<receiver>router|fastify|koa|api)\.(?P<method>get|post|put|patch|delete)\(\s*(?P<quote>["'`])(?P<route>[^"'`]+)(?P=quote)\s*,\s*(?P<handler>[A-Za-z_$][\w$]*)
+    confidence: medium
+    notes: "router/fastify registration"
+  - id: js-map-route
+    languages: [cs]
+    kind: http_route
+    framework: aspnet
+    pattern: |-
+      \b(?P<receiver>app|endpoints)\.Map(?P<method>Get|Post|Put|Delete)\(\s*"(?P<route>[^"]+)"\s*,\s*(?P<handler>[A-Za-z_$][\w$]*)
+    confidence: high
+    notes: "ASP.NET minimal API"
+  - id: py-flask-route
+    languages: [py]
+    kind: http_route
+    framework: flask
+    pattern: |-
+      ^[ \t]*@(?P<receiver>app|bp|blueprint)\.route\(\s*(?P<quote>["'])(?P<route>[^"']+)(?P=quote)
+    handler_mode: next_definition
+    confidence: high
+    notes: "Flask route decorator"
+  - id: py-flask-shortcut
+    languages: [py]
+    kind: http_route
+    framework: flask
+    pattern: |-
+      ^[ \t]*@(?P<receiver>app|bp|blueprint)\.(?P<method>get|post|put|delete|patch)\(\s*(?P<quote>["'])(?P<route>[^"']+)(?P=quote)
+    handler_mode: next_definition
+    confidence: high
+    notes: "Flask shortcut decorator"
+  - id: py-web-route
+    languages: [py]
+    kind: http_route
+    framework: python-web
+    pattern: |-
+      ^[ \t]*@(?P<receiver>\w+)\.(?P<method>route|get|post|put|delete|patch)\(\s*(?P<quote>["'])(?P<route>[^"']+)(?P=quote)
+    handler_mode: next_definition
+    confidence: medium
+    notes: "generic Python web decorator (FastAPI/Sanic/aiohttp style)"
+  - id: php-laravel-route
+    languages: [php]
+    kind: http_route
+    framework: laravel
+    pattern: |-
+      Route::(?P<method>get|post|put|patch|delete|any|options|resource)\(\s*(?P<quote>["'])(?P<route>[^"']+)(?P=quote)
+    route_template: "{method_upper} {route}"
+    confidence: high
+    notes: "Laravel Route facade"
+  - id: php-thinkphp-route
+    languages: [php]
+    kind: http_route
+    framework: thinkphp
+    pattern: |-
+      Route::(?P<method>get|post|put|delete|any)\(\s*(?P<quote>["'])(?P<route>[^"']+)(?P=quote)
+    confidence: high
+    notes: "ThinkPHP route registration"
+  - id: java-spring-mapping
+    languages: [java]
+    kind: http_route
+    framework: spring
+    pattern: |-
+      ^[ \t]*@(?P<method>Get|Post|Put|Delete|Patch)Mapping\s*\(\s*(?:value\s*=\s*)?(?P<quote>["'])(?P<route>[^"']*)(?P=quote)
+    handler_mode: next_definition
+    confidence: high
+    notes: "Spring @*Mapping method"
+  - id: java-spring-request-mapping
+    languages: [java]
+    kind: http_route
+    framework: spring
+    pattern: |-
+      ^[ \t]*@RequestMapping\s*\(\s*(?:value\s*=\s*)?(?P<quote>["'])(?P<route>[^"']*)(?P=quote)
+    handler_mode: next_definition
+    confidence: medium
+    notes: "Spring @RequestMapping method"
+  - id: java-scheduled
+    languages: [java]
+    kind: scheduled
+    framework: spring
+    pattern: |-
+      ^[ \t]*@Scheduled\b
+    handler_mode: next_definition
+    route_template: "scheduled"
+    confidence: high
+    notes: "Spring scheduled method"
+  - id: go-net-http
+    languages: [go]
+    kind: http_route
+    framework: net-http
+    pattern: |-
+      \bhttp\.(?:HandleFunc|Handle)\(\s*"(?P<route>[^"]+)"\s*,\s*(?P<handler>[A-Za-z_]\w*)
+    confidence: high
+    notes: "net/http HandleFunc"
+  - id: go-router-method
+    languages: [go]
+    kind: http_route
+    framework: go-router
+    pattern: |-
+      \b(?P<receiver>r|router|api|v\d+)\.(?P<method>GET|POST|PUT|DELETE|PATCH)\(\s*"(?P<route>[^"]+)"\s*,\s*(?P<handler>[A-Za-z_]\w*)
+    route_template: "{method_upper} {route}"
+    confidence: medium
+    notes: "Gin/Echo/Fiber-style router registration"
+  - id: py-click-command
+    languages: [py]
+    kind: cli
+    framework: click
+    pattern: |-
+      ^[ \t]*@(?:click|typer)\.command\b
+    handler_mode: next_definition
+    route_template: "cli:{handler}"
+    confidence: high
+    notes: "click/typer command"
+  - id: py-celery-task
+    languages: [py]
+    kind: scheduled
+    framework: celery
+    pattern: |-
+      ^[ \t]*@(?P<receiver>\w+)\.(?:task|shared_task)\b|^[ \t]*@shared_task\b
+    handler_mode: next_definition
+    route_template: "task:{handler}"
+    confidence: high
+    notes: "Celery task"
+  - id: js-commander-command
+    languages: [js, ts]
+    kind: cli
+    framework: commander
+    pattern: |-
+      \.(?:command|argument)\(\s*(?P<quote>["'`])(?P<name>[^"'`]+)(?P=quote)
+    route_template: "cli:{name}"
+    confidence: medium
+    notes: "commander/yargs command"
+  - id: ruby-sinatra-route
+    languages: [rb]
+    kind: http_route
+    framework: sinatra
+    pattern: |-
+      ^[ \t]*(?P<method>get|post|put|patch|delete)\s+(?P<quote>["'])(?P<route>[^"']+)(?P=quote)\s+do\b
+    confidence: medium
+    notes: "Sinatra/Rails-style route"
+  - id: csharp-http-method
+    languages: [cs]
+    kind: http_route
+    framework: aspnet
+    pattern: |-
+      ^[ \t]*\[(?P<method>HttpGet|HttpPost|HttpPut|HttpDelete|Route)\(\s*"(?P<route>[^"]+)"\s*\)\]
+    handler_mode: next_definition
+    confidence: high
+    notes: "ASP.NET attribute route"

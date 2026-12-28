@@ -1,0 +1,28 @@
+format: ruby
+default:
+  triggers:
+    - _load
+    - marshal_load
+    - init_with
+    - _dump
+    - marshal_dump
+  note: |
+    Ruby Marshal.load 会实例化对象并设置实例变量；若目标类定义了 marshal_load 或 _load，反序列化期间会调用它们。
+    init_with 通常由 Psych/YAML 加载触发，不是 Marshal.load 路径。请以目标类实现为准。
+classes:
+  "ActiveSupport::Deprecation::DeprecatedInstanceVariableProxy":
+    triggers: [marshal_load]
+    note: |
+      Rails/ActiveSupport 相关链：marshal_load 会将实例变量转发给目标对象，常见于历史 Gadget 研究。仅作骨架提示。
+  "Gem::Installer":
+    triggers: [marshal_load, _load]
+    note: |
+      常见 RubyGems 链研究目标，行为随 RubyGems 版本改变。
+  "ERB":
+    triggers: [result, _load]
+    note: |
+      ERB 模板对象在 result 被调用时求值；需与能调用 result 的上层对象组合。
+  "Gem::Package::TarReader":
+    triggers: [each, _load]
+    note: |
+      历史研究中的文件读取/处理组件，触发依赖调用方。

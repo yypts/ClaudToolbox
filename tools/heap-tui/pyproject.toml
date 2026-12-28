@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "heap-tui"
+version = "0.1.0"
+description = "Qt 6 / PySide6 glibc heap layout modeller and attack-feasibility workbench for authorized testing"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "heap-tui" }]
+dependencies = ["PySide6>=6.5"]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "pyinstaller==6.22.3",
+]
+
+[project.scripts]
+heap-tui = "heap_tui.main:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["heap_tui*"]
+
+[tool.setuptools.package-data]
+"heap_tui" = ["presets/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

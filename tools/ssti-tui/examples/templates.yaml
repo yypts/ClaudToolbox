@@ -1,0 +1,13 @@
+# 示例：追加参数形态模板。
+templates:
+  - id: example-param-marker
+    name: 示例：自定义参数标记
+    category: 参数形态
+    engine_scope: ["*"]
+    context_scope: [url_param, header]
+    template: "X-{PARAM}: {EXPR}"
+    description: 自定义 Header 形态占位模板。
+    injection_use: 在已确认 Header 会进入模板或日志解析链时手工作为占位骨架
+    requires:
+      - 目标链路能够访问该 Header
+    risk_note: 仅占位模板，不含真实 Header 值或地址；发送请求须由授权测试流程自行完成。

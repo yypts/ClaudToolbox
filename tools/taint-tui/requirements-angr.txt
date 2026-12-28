@@ -1,0 +1,4 @@
+# Optional enhancement variant only: large dependency tree, not needed for
+# the default package.  Build with: scripts/build.sh --with-angr
+-r requirements.txt
+angr>=9.2

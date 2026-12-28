@@ -1,0 +1,13 @@
+# Example user overlay. Copy to ~/.postexp-tui/templates.yaml and restart.
+templates:
+  - id: tpl-custom-redis-latency
+    name: Redis · LATENCY LATEST
+    service: redis
+    stage: probe
+    category: 自定义示例
+    skeleton: LATENCY LATEST
+    description: 查看最近延迟事件的示例模板；仅骨架。
+    prerequisites:
+      - 认证与 ACL 允许 LATENCY 命令
+    version_notes: LATENCY 命令自 Redis 2.8.13+ 提供。
+    risk_note: 只读骨架；不发送命令。

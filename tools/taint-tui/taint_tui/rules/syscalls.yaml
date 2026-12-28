@@ -1,0 +1,56 @@
+# Direct syscall source rules, keyed by architecture.  Numbers are Linux
+# syscall numbers for the stated ABI.  buffer_arg uses the architecture's
+# syscall argument order.
+version: 1
+architectures:
+  x86_64:
+    number_reg: rax
+    arg_regs: [rdi, rsi, rdx, r10, r8, r9]
+    syscalls:
+      0:  {name: read, kind: stdin_read, buffer_arg: 1, size_arg: 2, fd_arg: 0, fd_values: [0], confidence: high}
+      19: {name: readv, kind: stdin_read, buffer_arg: 1, confidence: medium, notes: "iovec 目标，未展开"}
+      45: {name: recvfrom, kind: recv, buffer_arg: 1, size_arg: 2, confidence: high}
+      47: {name: recvmsg, kind: stdin_read, buffer_arg: 1, confidence: medium, notes: "msghdr 目标，未展开"}
+  x86:
+    number_reg: eax
+    arg_regs: [ebx, ecx, edx, esi, edi, ebp]
+    syscalls:
+      3:   {name: read, kind: stdin_read, buffer_arg: 1, size_arg: 2, fd_arg: 0, fd_values: [0], confidence: high}
+      145: {name: readv, kind: stdin_read, buffer_arg: 1, confidence: medium}
+      71:  {name: recvfrom, kind: recv, buffer_arg: 1, size_arg: 2, confidence: high}
+      372: {name: recvmsg, kind: stdin_read, buffer_arg: 1, confidence: medium}
+  aarch64:
+    number_reg: x8
+    arg_regs: [x0, x1, x2, x3, x4, x5]
+    syscalls:
+      63:  {name: read, kind: stdin_read, buffer_arg: 1, size_arg: 2, fd_arg: 0, fd_values: [0], confidence: high}
+      65:  {name: readv, kind: stdin_read, buffer_arg: 1, confidence: medium}
+      207: {name: recvfrom, kind: recv, buffer_arg: 1, size_arg: 2, confidence: high}
+      212: {name: recvmsg, kind: stdin_read, buffer_arg: 1, confidence: medium}
+  arm:
+    # ARM EABI (not OABI).  ARM OABI binaries should override this table in
+    # ~/.taint-tui/rules/syscalls.yaml.
+    number_reg: r7
+    arg_regs: [r0, r1, r2, r3, r4, r5]
+    syscalls:
+      3:   {name: read, kind: stdin_read, buffer_arg: 1, size_arg: 2, fd_arg: 0, fd_values: [0], confidence: high}
+      145: {name: readv, kind: stdin_read, buffer_arg: 1, confidence: medium}
+      292: {name: recvfrom, kind: recv, buffer_arg: 1, size_arg: 2, confidence: high}
+      297: {name: recvmsg, kind: stdin_read, buffer_arg: 1, confidence: medium}
+  mips:
+    # Linux MIPS o32, base 4000.
+    number_reg: v0
+    arg_regs: [a0, a1, a2, a3, a4, a5]
+    syscalls:
+      4003: {name: read, kind: stdin_read, buffer_arg: 1, size_arg: 2, fd_arg: 0, fd_values: [0], confidence: high}
+      4145: {name: readv, kind: stdin_read, buffer_arg: 1, confidence: medium}
+      4071: {name: recvfrom, kind: recv, buffer_arg: 1, size_arg: 2, confidence: high}
+      4372: {name: recvmsg, kind: stdin_read, buffer_arg: 1, confidence: medium}
+  riscv:
+    number_reg: a7
+    arg_regs: [a0, a1, a2, a3, a4, a5]
+    syscalls:
+      63:  {name: read, kind: stdin_read, buffer_arg: 1, size_arg: 2, fd_arg: 0, fd_values: [0], confidence: high}
+      65:  {name: readv, kind: stdin_read, buffer_arg: 1, confidence: medium}
+      207: {name: recvfrom, kind: recv, buffer_arg: 1, size_arg: 2, confidence: high}
+      212: {name: recvmsg, kind: stdin_read, buffer_arg: 1, confidence: medium}

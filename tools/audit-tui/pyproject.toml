@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "audit-tui"
+version = "1.0.0"
+description = "Offline Qt 6 / PySide6 static code audit and call-graph visualisation GUI (authorised audits only)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "audit-tui contributors" }]
+keywords = ["static-analysis", "audit", "call-graph", "taint", "PySide6", "gui", "security"]
+classifiers = [
+    "Environment :: X11 Applications",
+    "Intended Audience :: Information Technology",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Topic :: Software Development :: Static Analysis",
+]
+dependencies = [
+    "PySide6>=6.5",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+# Primary parser. This release is pinned to the grammar-bundle generation that
+# ships all language bindings in the wheel (no runtime grammar download), which
+# makes the PyInstaller bundle self-contained.
+treesitter = [
+    "tree-sitter>=0.23.2,<0.28",
+    "tree-sitter-language-pack>=0.7.2,<0.8",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+]
+packaging = [
+    "pyinstaller>=6.0",
+]
+
+[project.scripts]
+audit-tui = "audit_tui.main:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["audit_tui*"]
+
+[tool.setuptools.package-data]
+audit_tui = ["rules/*.yaml"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]

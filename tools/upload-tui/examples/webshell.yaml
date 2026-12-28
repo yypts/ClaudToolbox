@@ -1,0 +1,14 @@
+# Optional overlay example: extra reference functions and a CodeSnippet.
+functions:
+  php:
+    - custom_example_func
+snippets:
+  - id: custom_example_snippet
+    name: 自定义示例参考骨架
+    language: php
+    skeleton: "<?php __VAR__=__PARAM__; __FUNC__(__VAR__); ?>"
+    description: 仅演示 webshell.yaml 的 CodeSnippet 结构；不会自动写入生成器选择。
+    prerequisites:
+      - 仅在授权测试环境使用
+      - 需自行替换占位符
+    risk_note: 占位符保持未替换；不生成可直接运行的 webshell。

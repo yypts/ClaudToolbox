@@ -1,0 +1,12 @@
+# ${TITLE}
+# 变换链 ${CHAIN_ID} · 步骤 ${ORDER}/${TOTAL} · 置信度 ${CONFIDENCE}
+# Base64 解码，字母表差异：${DIFF_NOTE}
+
+CUSTOM_TABLE = "${CUSTOM_TABLE}"
+STD_TABLE = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+_REV_TRANS = str.maketrans(CUSTOM_TABLE, STD_TABLE)
+
+def ${FUNC_NAME}(text: str) -> bytes:
+    import base64
+    std = text.translate(_REV_TRANS)
+    return base64.b64decode(std)

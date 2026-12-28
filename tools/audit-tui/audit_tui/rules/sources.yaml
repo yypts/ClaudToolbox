@@ -1,0 +1,266 @@
+version: 1
+# Taint sources are regexes applied line by line.  The optional named group
+# "expr" selects the expression recorded in TaintSource; otherwise the whole
+# match is used.  This is a syntactic source catalogue, not type inference.
+rules:
+  - id: js-req-query
+    languages: [js, ts]
+    kind: http_param
+    pattern: |-
+      \breq\.query\b(?:\??\.[A-Za-z_$][\w$]*|\[[^\]]+\])*
+  - id: js-req-body
+    languages: [js, ts]
+    kind: http_param
+    pattern: |-
+      \breq\.body\b(?:\??\.[A-Za-z_$][\w$]*|\[[^\]]+\])*
+    notes: "请求体；为与验收口径一致归为 http_param"
+  - id: js-req-params
+    languages: [js, ts]
+    kind: http_param
+    pattern: |-
+      \breq\.params\b(?:\??\.[A-Za-z_$][\w$]*|\[[^\]]+\])*
+  - id: js-req-headers
+    languages: [js, ts]
+    kind: header
+    pattern: |-
+      \breq\.headers\b(?:\??\.[A-Za-z_$][\w$]*|\[[^\]]+\])*
+  - id: js-req-cookies
+    languages: [js, ts]
+    kind: cookie
+    pattern: |-
+      \breq\.cookies\b(?:\??\.[A-Za-z_$][\w$]*|\[[^\]]+\])*
+  - id: js-req-files
+    languages: [js, ts]
+    kind: file_upload
+    pattern: |-
+      \breq\.files\b(?:\??\.[A-Za-z_$][\w$]*|\[[^\]]+\])*
+  - id: js-location
+    languages: [js, ts]
+    kind: url_fragment
+    pattern: |-
+      \blocation\.(?:search|hash)\b
+  - id: js-document-cookie
+    languages: [js, ts]
+    kind: cookie
+    pattern: |-
+      \bdocument\.cookie\b
+  - id: js-event-target
+    languages: [js, ts]
+    kind: body
+    pattern: |-
+      \bevent\.target\.value\b
+  - id: js-process-argv
+    languages: [js, ts]
+    kind: argv
+    pattern: |-
+      \bprocess\.argv\b(?:\[[^\]]+\])?
+  - id: js-process-env
+    languages: [js, ts]
+    kind: env
+    pattern: |-
+      \bprocess\.env\b(?:\.[A-Za-z_$][\w$]*|\[[^\]]+\])?
+  - id: py-request-args
+    languages: [py]
+    kind: http_param
+    pattern: |-
+      \brequest\.args(?:\.get\s*\([^)]*\)|\s*\[[^\]]+\])?
+  - id: py-request-form
+    languages: [py]
+    kind: http_param
+    pattern: |-
+      \brequest\.form(?:\.get\s*\([^)]*\)|\s*\[[^\]]+\])?
+  - id: py-request-json
+    languages: [py]
+    kind: http_param
+    pattern: |-
+      \brequest\.(?:json|get_json\s*\([^)]*\))
+  - id: py-request-data
+    languages: [py]
+    kind: request_body
+    pattern: |-
+      \brequest\.data\b
+  - id: py-request-headers
+    languages: [py]
+    kind: header
+    pattern: |-
+      \brequest\.headers(?:\.get\s*\([^)]*\)|\s*\[[^\]]+\])?
+  - id: py-request-files
+    languages: [py]
+    kind: file_upload
+    pattern: |-
+      \brequest\.files(?:\.get\s*\([^)]*\)|\s*\[[^\]]+\])?
+  - id: py-sys-argv
+    languages: [py]
+    kind: argv
+    pattern: |-
+      \bsys\.argv\b(?:\[[^\]]+\])?
+  - id: py-environ
+    languages: [py]
+    kind: env
+    pattern: |-
+      \bos\.environ(?:\.get\s*\([^)]*\)|\s*\[[^\]]+\])?
+  - id: py-getenv
+    languages: [py]
+    kind: env
+    pattern: |-
+      \bos\.getenv\s*\([^)]*\)
+  - id: py-input
+    languages: [py]
+    kind: stdin
+    pattern: |-
+      \binput\s*\([^)]*\)
+  - id: py-cgi-form
+    languages: [py]
+    kind: http_param
+    pattern: |-
+      \bcgi\.FieldStorage\s*\([^)]*\)
+  - id: php-get
+    languages: [php]
+    kind: http_param
+    pattern: |-
+      \$_GET(?:\s*\[[^\]]+\])?
+  - id: php-post
+    languages: [php]
+    kind: http_param
+    pattern: |-
+      \$_POST(?:\s*\[[^\]]+\])?
+  - id: php-request
+    languages: [php]
+    kind: http_param
+    pattern: |-
+      \$_REQUEST(?:\s*\[[^\]]+\])?
+  - id: php-cookie
+    languages: [php]
+    kind: cookie
+    pattern: |-
+      \$_COOKIE(?:\s*\[[^\]]+\])?
+  - id: php-files
+    languages: [php]
+    kind: file_upload
+    pattern: |-
+      \$_FILES(?:\s*\[[^\]]+\])?
+  - id: php-server
+    languages: [php]
+    kind: header
+    pattern: |-
+      \$_SERVER(?:\s*\[[^\]]+\])?
+  - id: php-env
+    languages: [php]
+    kind: env
+    pattern: |-
+      \$_ENV(?:\s*\[[^\]]+\])?
+  - id: php-input-stream
+    languages: [php]
+    kind: request_body
+    pattern: |-
+      file_get_contents\s*\(\s*["']php://input["']\s*\)
+  - id: php-argv
+    languages: [php]
+    kind: argv
+    pattern: |-
+      \$argv(?:\s*\[[^\]]+\])?
+  - id: java-request-param
+    languages: [java]
+    kind: http_param
+    pattern: |-
+      \brequest\.getParameter(?:Values|Map|Names)?\s*\([^)]*\)
+  - id: java-request-header
+    languages: [java]
+    kind: header
+    pattern: |-
+      \brequest\.getHeader(?:Names)?\s*\([^)]*\)
+  - id: java-query-string
+    languages: [java]
+    kind: http_param
+    pattern: |-
+      \brequest\.getQueryString\s*\([^)]*\)
+  - id: java-input-stream
+    languages: [java]
+    kind: request_body
+    pattern: |-
+      \brequest\.getInputStream\s*\([^)]*\)
+  - id: java-cookies
+    languages: [java]
+    kind: cookie
+    pattern: |-
+      \brequest\.getCookies\s*\([^)]*\)
+  - id: java-env
+    languages: [java]
+    kind: env
+    pattern: |-
+      \bSystem\.getenv\s*\([^)]*\)
+  - id: go-url-query
+    languages: [go]
+    kind: http_param
+    pattern: |-
+      \br\.URL\.Query\s*\(\s*\)(?:\s*\.\s*Get\s*\([^)]*\))?
+  - id: go-form-value
+    languages: [go]
+    kind: http_param
+    pattern: |-
+      \br\.(?:FormValue|PostFormValue)\s*\([^)]*\)
+  - id: go-form
+    languages: [go]
+    kind: request_body
+    pattern: |-
+      \br\.(?:Form|PostForm|MultipartForm)\b
+  - id: go-header
+    languages: [go]
+    kind: header
+    pattern: |-
+      \br\.Header\b(?:\s*\.\s*Get\s*\([^)]*\))?
+  - id: go-body
+    languages: [go]
+    kind: request_body
+    pattern: |-
+      \br\.Body\b
+  - id: go-env
+    languages: [go]
+    kind: env
+    pattern: |-
+      \bos\.(?:Getenv|LookupEnv)\s*\([^)]*\)
+  - id: go-args
+    languages: [go]
+    kind: argv
+    pattern: |-
+      \bos\.Args\b
+  - id: rb-params
+    languages: [rb]
+    kind: http_param
+    pattern: |-
+      \bparams(?:\[[^\]]+\]|\.[A-Za-z_]\w*)?
+  - id: rb-argv
+    languages: [rb]
+    kind: argv
+    pattern: |-
+      \bARGV\b(?:\[[^\]]+\])?
+  - id: rb-env
+    languages: [rb]
+    kind: env
+    pattern: |-
+      \bENV(?:\[[^\]]+\])?
+  - id: cs-query
+    languages: [cs]
+    kind: http_param
+    pattern: |-
+      \bRequest\.(?:Query|Form)\b(?:\[[^\]]+\]|\.[A-Za-z_]\w*)?
+  - id: cs-headers
+    languages: [cs]
+    kind: header
+    pattern: |-
+      \bRequest\.Headers(?:\[[^\]]+\]|\.[A-Za-z_]\w*)?
+  - id: cs-env
+    languages: [cs]
+    kind: env
+    pattern: |-
+      \bEnvironment\.GetEnvironmentVariable\s*\([^)]*\)
+  - id: c-env
+    languages: [c, cpp]
+    kind: env
+    pattern: |-
+      \bgetenv\s*\([^)]*\)
+  - id: c-argv
+    languages: [c, cpp]
+    kind: argv
+    pattern: |-
+      \bargv\s*\[[^\]]+\]

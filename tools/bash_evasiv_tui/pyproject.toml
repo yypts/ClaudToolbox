@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bash-evasiv-tui"
+version = "1.0.0"
+description = "Offline Qt 6 / PySide6 GUI for Bash command variants and PHP no-alphanumeric self-increment payloads (authorized testing only)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "bash-evasiv-tui contributors" }]
+dependencies = [
+    "PySide6>=6.5",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+bash-evasiv-tui = "bash_evasiv_tui.app:main"
+
+[tool.setuptools.packages.find]
+include = ["bash_evasiv_tui*"]
+
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,75 @@
+# One-click chains.  Applying a chain only selects/orders transforms and
+# recomputes the preview; it never sends a request or executes anything.
+strategies:
+  - id: ext_blacklist_basic
+    name: 扩展名黑名单基础
+    scenario: 目标只按扩展名黑名单拦截 PHP 文件
+    description: 大小写混合 → 替代扩展名 → 双扩展名，观察三种方向在目标解析器上的差异。
+    chain: [ext_case_mix, ext_alt_phtml, ext_double_append_image]
+    parser_scope: [any]
+  - id: image_whitelist_magic
+    name: 图片白名单 + 魔术字节
+    scenario: 仅允许图片扩展名且简单校验文件头
+    description: GIF 前缀 → 双扩展名 → content_type=image/jpeg；所有载荷内容仍是 {PAYLOAD} 占位。
+    chain: [magic_gif_prefix, ext_double_append_image, ct_image_jpeg]
+    parser_scope: [any]
+  - id: image_rerender_preset
+    name: 图片二次渲染
+    scenario: 图片会被 GD/ImageMagick 重新编码
+    description: SVG 内嵌骨架 → 魔术字节 → 双扩展名；二次渲染下尾部数据/元数据可能被移除，仅作对比。
+    chain: [polyglot_svg_script, magic_gif_prefix, ext_double_append_image]
+    parser_scope: [any]
+  - id: apache_htaccess
+    name: Apache .htaccess
+    scenario: 允许上传目录使用 .htaccess
+    description: 上传 .htaccess（AddType 骨架）→ 第二阶段上传 shell.jpg（内容保持 {PAYLOAD} 占位）。
+    chain: [config_htaccess_addtype, payload_image_jpg]
+    parser_scope: [apache, php, generic]
+  - id: php_fpm_user_ini
+    name: PHP-FPM .user.ini
+    scenario: CGI/FastCGI 且 .user.ini 可生效
+    description: 上传 .user.ini（auto_prepend_file={TARGET_PATH}）→ 第二阶段上传 shell.jpg。
+    chain: [config_user_ini_auto_prepend, payload_image_jpg]
+    parser_scope: [php_fpm, php, generic]
+  - id: iis_semicolon
+    name: IIS 分号截断
+    scenario: 旧版 IIS/特定 handler 映射
+    description: .asp→.asa → 追加 ;.jpg → Content-Type 伪装；仅历史差异示意。
+    chain: [ext_alt_asp_asa, ext_semicolon, ct_image_jpeg]
+    parser_scope: [iis, generic]
+  - id: path_filename_mix
+    name: 路径穿越 + 文件名注入
+    scenario: 应用使用客户端文件名拼接保存路径
+    description: 相对路径穿越 → URL 编码 → 追加路径片段；目标目录保持 {TARGET_DIR} 占位。
+    chain: [path_relative_traversal, path_url_encoded, path_filename_injection]
+    parser_scope: [any]
+  - id: race_basic
+    name: 竞争条件基础
+    scenario: 上传后存在临时文件清理窗口
+    description: 上传后临时文件 → 并发访问序列 → 删除前访问；只拼装人工验证序列，不生成并发脚本。
+    chain: [race_upload_temp, race_upload_concurrent, race_before_delete]
+    parser_scope: [any]
+  - id: short_length
+    name: 短长度优先
+    scenario: 文件名/路径长度限制严格
+    description: 短扩展名 (.pht) → 短文件名 s.* → 省略 Content-Type 的请求骨架。
+    chain: [ext_alt_pht, name_shorten, ct_omit]
+    parser_scope: [any]
+  - id: no_magic_content_type
+    name: 无魔术字节绕过
+    scenario: 仅校验 Content-Type，不检查文件头
+    description: Content-Type 伪装 → 双扩展名 → 大小写变化；不添加任何魔术字节。
+    chain: [ct_image_jpeg, ext_double_append_image, ext_case_mix]
+    parser_scope: [any]
+  - id: all_dimensions
+    name: 全维度组合
+    scenario: 多层校验，需要一次摆出组合骨架
+    description: 魔术字节 + 双扩展名 + Content-Type + 大小写；组合不代表可绕过多层校验。
+    chain: [magic_gif_prefix, ext_double_append_image, ct_image_jpeg, ext_case_mix]
+    parser_scope: [any]
+  - id: multi_parser_probe
+    name: 多解析器探测
+    scenario: 目标解析器未知，需要对照 Apache/Nginx/IIS 骨架
+    description: 依次加入 .htaccess、Nginx location 探测文本与 web.config 骨架；仅知识对照，实际目标未探测。
+    chain: [config_htaccess_addtype, config_nginx_location_probe, config_web_config_handlers]
+    parser_scope: [apache, nginx, iis, generic]

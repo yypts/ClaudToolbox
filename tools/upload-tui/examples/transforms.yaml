@@ -1,0 +1,28 @@
+# Copy this file to ~/.upload-tui/transforms.yaml (or <project>/presets/transforms.yaml)
+# to add a local technique.  Built-in transform ids cannot be replaced.
+transforms:
+  - id: custom_trailing_example_suffix
+    name: 自定义 · 追加 .example
+    category: extension
+    description: 在文件名末尾追加 .example，用来验证用户 transforms.yaml 的加载、面板显示与推荐链路。
+    applicable_when: [ext_blacklist_php]
+    parser_scope: [php, apache, nginx, generic]
+    example: shell.php → shell.php.example
+    risk_note: 仅作预设扩展示例；是否被解析器处理需在授权环境验证。
+    ops:
+      - type: filename_suffix
+        value: ".example"
+
+  - id: custom_prefix_demo
+    name: 自定义 · 文件名前缀
+    category: custom
+    description: 给文件名前加 demo_ 前缀；演示自定义类别与 filename_prefix 操作。
+    applicable_when: []
+    parser_scope: [generic]
+    example: shell.php → demo_shell.php
+    risk_note: 仅示例，不代表任何绕过效果。
+    ops:
+      - type: filename_prefix
+        value: "demo_"
+      - type: notes_append
+        value: "自定义技术已应用（仅骨架）"

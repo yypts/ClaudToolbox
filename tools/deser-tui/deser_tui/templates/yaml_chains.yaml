@@ -1,0 +1,84 @@
+format: yaml
+templates:
+  - id: yaml-apply-os-system
+    name: "!!python/object/apply:os.system"
+    category: full
+    framework: PyYAML FullLoader / UnsafeLoader
+    version: "PyYAML 5.x/6.x；FullLoader 或 UnsafeLoader"
+    magic: ["!!python/object/apply"]
+    placeholders: ["{CMD}"]
+    refs:
+      - "https://pyyaml.org/wiki/PyYAMLDocumentation"
+    description: "!!python/object/apply:os.system 加参数序列，在加载 YAML 时直接调用。只对 FullLoader/UnsafeLoader 生效。"
+    notes: 不要与 safe_load 一起使用；本工具只输出 YAML 文本并做 compose 语法校验。
+    root: obj1
+    blocks:
+      - id: obj1
+        class: "system"
+        format_specific:
+          module: "os"
+          yaml_kind: "apply"
+          args: ["{CMD}"]
+
+  - id: yaml-apply-subprocess
+    name: "!!python/object/apply:subprocess.check_output"
+    category: full
+    framework: PyYAML FullLoader / UnsafeLoader
+    version: "PyYAML 5.x/6.x；需要 subprocess 可导入"
+    magic: ["!!python/object/apply"]
+    placeholders: ["{CMD}"]
+    refs:
+      - "https://pyyaml.org/wiki/PyYAMLDocumentation"
+    description: 通过 apply 标签调用 subprocess.check_output，参数为嵌套序列 ["{CMD}"]。
+    notes: 实际加载时才调用；本工具不执行。
+    root: obj1
+    blocks:
+      - id: obj1
+        class: "check_output"
+        format_specific:
+          module: "subprocess"
+          yaml_kind: "apply"
+          args:
+            - ["{CMD}"]
+
+  - id: yaml-object-state
+    name: "!!python/object 实例状态"
+    category: skeleton
+    framework: PyYAML FullLoader / UnsafeLoader
+    version: "教学骨架；实际类需由目标应用定义"
+    magic: ["!!python/object", "__setstate__"]
+    placeholders: ["{VALUE}"]
+    refs:
+      - "https://pyyaml.org/wiki/PyYAMLDocumentation"
+    description: "演示 !!python/object:module.Class 映射属性；模块/类名请替换为目标应用中存在的类（如 demo.state.Container）。"
+    notes: demo.state.Container 是占位类名；未替换时仅作结构示例。
+    root: obj1
+    blocks:
+      - id: obj1
+        class: "Container"
+        format_specific:
+          module: "demo.state"
+          yaml_kind: "object"
+        props:
+          - name: value
+            kind: string
+            value: "{VALUE}"
+
+  - id: yaml-name-reference
+    name: "!!python/name 对象引用"
+    category: skeleton
+    framework: PyYAML FullLoader / UnsafeLoader
+    version: "PyYAML 5.x/6.x"
+    magic: ["!!python/name"]
+    placeholders: []
+    refs:
+      - "https://pyyaml.org/wiki/PyYAMLDocumentation"
+    description: "演示 !!python/name:os.system 的序列化文本；单独的名称标签只解析对象引用，不会调用它。"
+    notes: 仅表示引用；若需调用，请与 !!python/object/apply 组合。
+    root: obj1
+    blocks:
+      - id: obj1
+        class: "system"
+        format_specific:
+          module: "os"
+          yaml_kind: "name"

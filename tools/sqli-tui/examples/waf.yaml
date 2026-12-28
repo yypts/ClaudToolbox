@@ -1,0 +1,14 @@
+# Copy to ~/.sqli-tui/waf.yaml, or to <project>/presets/waf.yaml.
+# Same profile name replaces a built-in profile; a new name appends to the
+# WAF preset selector.  Rules apply in order.
+- name: "team_space_comment"
+  title: "团队：空格 → /**/"
+  description: "示例自定义 WAF 预设：空格注释化，并把 UNION 改成混合大小写。"
+  rules:
+    - mode: "regex"
+      pattern: '\bUNION\b'
+      replacement: "UnIoN"
+      flags: ["IGNORECASE"]
+    - mode: "literal"
+      pattern: " "
+      replacement: "/**/"

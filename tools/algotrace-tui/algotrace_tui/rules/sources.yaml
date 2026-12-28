@@ -1,0 +1,71 @@
+# Input source rules.  Argument indices are zero-based SysV x86-64 argument
+# positions; the UI reads these rules so a user override in
+# ~/.algotrace-tui/rules/sources.yaml changes detection without code edits.
+version: 1
+sources:
+  - id: read
+    kind: read
+    symbols: [read, __read, pread, pread64, readv, __libc_read, recv, recvfrom, recvmsg]
+    buffer_arg: 1
+    size_arg: 2
+    stdin_fd: 0
+    confidence: high
+    notes: 从文件描述符/套接字读入缓冲区
+  - id: fread
+    kind: read
+    symbols: [fread, __fread_chk, fread_unlocked]
+    buffer_arg: 0
+    size_arg: 1
+    count_arg: 2
+    confidence: high
+    notes: stdio 块读入
+  - id: scanf
+    kind: scanf
+    symbols: [scanf, __isoc99_scanf, vscanf, __isoc99_vscanf]
+    buffer_arg: 1
+    confidence: high
+    notes: 格式化输入到缓冲区；需人工确认格式串与宽度
+  - id: fscanf
+    kind: scanf
+    symbols: [fscanf, __isoc99_fscanf, vfscanf, __isoc99_vfscanf, sscanf, __isoc99_sscanf, vsscanf, __isoc99_vsscanf]
+    buffer_arg: 2
+    confidence: medium
+    notes: 格式化输入；源流可能不是 stdin，需人工确认
+  - id: gets
+    kind: gets
+    symbols: [gets, _IO_gets]
+    buffer_arg: 0
+    confidence: high
+    notes: 无边界输入，危险函数
+  - id: fgets
+    kind: fgets
+    symbols: [fgets, fgets_unlocked, __fgets_chk]
+    buffer_arg: 0
+    size_arg: 1
+    confidence: high
+    notes: 读入一行到缓冲区
+  - id: getline
+    kind: getline
+    symbols: [getline, getdelim, __getline, __getdelim]
+    buffer_arg: 0
+    confidence: high
+    notes: 动态分配缓冲区（堆）；本工具不追踪堆上的变换
+  - id: syscall_read
+    kind: syscall_read
+    symbols: [syscall]
+    buffer_arg: 1
+    size_arg: 2
+    confidence: medium
+    notes: 直接系统调用 read（或 libc syscall 包装）
+argv:
+  enabled: true
+  function: main
+  expression: "argv[1]"
+  buffer: "argv[1]"
+  confidence: medium
+  notes: main 的 argv 作为输入来源（当未识别到显式输入调用时）
+runtime:
+  # Used for warnings only ("key depends on runtime data"), not as an input
+  # point for transform tracing.
+  sources: [getenv, time, clock_gettime, gettimeofday, rand, random, getpid, gethostname]
+  warning: "检测到运行时环境数据读取；若其参与密钥/常量生成，静态分析无法还原，需动态 dump"

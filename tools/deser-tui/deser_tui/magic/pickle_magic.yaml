@@ -1,0 +1,37 @@
+format: pickle
+default:
+  triggers:
+    - __reduce__
+    - __reduce_ex__
+    - __setstate__
+    - __getstate__
+    - __getattr__
+    - __getattribute__
+  note: |
+    GLOBAL + REDUCE 直接调用可调用对象，不依赖目标类的 __reduce__；BUILD 会调用 __setstate__ 或合并实例字典。
+    本列表标示常见入口。工具只生成字节并做反汇编，不执行载荷。
+classes:
+  "posix.system":
+    triggers: [REDUCE]
+    note: |
+      GLOBAL 'posix system' 取得可调用对象，参数元组与 REDUCE 在反序列化时直接调用它；不是 __reduce__ 方法本身。
+  "builtins.eval":
+    triggers: [REDUCE]
+    note: |
+      GLOBAL 'builtins eval' + REDUCE 直接求值参数；如果目标只允许白名单类，该类可能被 find_class 拦截。
+  "builtins.exec":
+    triggers: [REDUCE]
+    note: |
+      GLOBAL 'builtins exec' + REDUCE 执行代码对象/字符串；同样依赖目标允许 builtins 白名单。
+  "subprocess.check_output":
+    triggers: [REDUCE]
+    note: |
+      GLOBAL 'subprocess check_output' + REDUCE 启动子进程；目标环境可能没有 subprocess 或受审计钩子限制。
+  "builtins.getattr":
+    triggers: [REDUCE]
+    note: |
+      GLOBAL 'builtins getattr' 可间接取得模块/对象属性；常与 copyreg._reconstructor 等白名单内可调用对象组合，构造绕过路径时需自行验证。
+  "copyreg._reconstructor":
+    triggers: [REDUCE]
+    note: |
+      copyreg._reconstructor(cls, base, state) 常用于重建对象；可在白名单仅允许 copyreg 时作为间接组件。

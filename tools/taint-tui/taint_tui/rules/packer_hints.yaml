@@ -1,0 +1,17 @@
+# These rules only raise an "analysis may be invalid" warning.  The tool never
+# attempts to unpack, emulate or bypass packers / SMC / VM protectors.
+version: 1
+entropy_threshold: 7.2
+entropy_min_size: 4096
+section_name_patterns:
+  - {pattern: upx, name: UPX}
+  - {pattern: ".aspack", name: ASPack}
+  - {pattern: ".adata", name: ASPack}
+  - {pattern: ".themida", name: Themida}
+  - {pattern: ".vmp", name: VMProtect}
+  - {pattern: ".enigma", name: Enigma}
+  - {pattern: ".petite", name: Petite}
+  - {pattern: ".mpress", name: MPRESS}
+  - {pattern: "obsidium", name: Obsidium}
+  - {pattern: ".packed", name: packed}
+  - {pattern: ".upx", name: UPX}

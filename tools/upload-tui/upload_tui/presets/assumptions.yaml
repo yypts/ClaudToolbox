@@ -1,0 +1,281 @@
+# Built-in filter hypotheses.  They are heuristics for recommendations only;
+# the tool never probes a target to confirm them.
+assumptions:
+  - id: ext_blacklist_php
+    name: PHP 扩展名黑名单
+    description: 上传端按 .php/.phtml/.php5 等黑名单拒绝扩展名；推荐大小写、替代扩展名、双扩展名、NTFS 流与截断变体。
+    recommended_transforms:
+      - ext_case_mix
+      - ext_alt_phtml
+      - ext_alt_php5
+      - ext_double_append_image
+      - ext_double_php_last
+      - ext_ntfs_ads
+      - ext_semicolon
+      - ext_case_alt_combo
+      - ext_double_write_php
+      - ext_alt_pht
+      - ext_alt_phar
+      - ext_trailing_space
+      - ext_trailing_dot
+      - ext_alt_php4
+      - ext_alt_php3
+  - id: ext_whitelist_image
+    name: 图片扩展名白名单
+    description: 仅允许 .jpg/.png/.gif 等图片扩展名；推荐图片 + 双扩展名、图片马轮廓及类型伪装。
+    recommended_transforms:
+      - ext_double_php_last
+      - polyglot_gif_short_tag
+      - magic_gif_prefix
+      - ct_image_jpeg
+      - ext_double_append_image
+      - polyglot_jpeg_exif
+      - ext_alt_phtml
+      - config_htaccess_addtype
+      - ct_case_space
+  - id: content_type_only
+    name: 仅校验 Content-Type
+    description: 上传端只读取 part 的 Content-Type 字段；推荐 Content-Type 变体与少量头部伪装。
+    recommended_transforms:
+      - ct_image_jpeg
+      - ct_image_png
+      - ct_image_gif
+      - ct_octet_stream
+      - ct_case_space
+      - ct_omit
+      - ct_duplicate_header
+      - ct_multipart_dual_type
+      - magic_gif_prefix
+      - ext_double_php_last
+    conflicts_with:
+      - ext_blacklist_php
+    conflict_message: 仅校验 Content-Type 与扩展名黑名单假设同时启用：两者可能过度约束；请分别验证，不要把任一假设当成目标事实。
+  - id: magic_bytes_check
+    name: 魔术字节校验
+    description: 目标读取文件头并对比 GIF/JPEG/PNG 等签名；推荐魔数变体与图片马骨架。
+    recommended_transforms:
+      - magic_gif_prefix
+      - magic_jpeg_prefix
+      - magic_png_prefix
+      - magic_pdf_prefix
+      - magic_bmp_prefix
+      - magic_zip_prefix
+      - magic_zero_width
+      - magic_case_variant
+      - polyglot_gif_short_tag
+      - polyglot_jpeg_exif
+  - id: magic_and_ext_check
+    name: 魔术字节 + 扩展名双重校验
+    description: 同时检查文件头与扩展名；推荐图片马、配置上传与路径/竞争条件的方向。
+    recommended_transforms:
+      - polyglot_gif_short_tag
+      - polyglot_jpeg_exif
+      - polyglot_png_text
+      - config_htaccess_addtype
+      - config_user_ini_auto_prepend
+      - ext_double_php_last
+      - race_upload_temp
+      - path_filename_injection
+  - id: image_rerender
+    name: 图片二次渲染
+    description: 目标用 GD/ImageMagick 等重新编码图片；尾部附加数据或元数据可能被移除。推荐 SVG/非图片扩展与配置、路径方向。
+    recommended_transforms:
+      - polyglot_svg_script
+      - polyglot_rerender_preserve
+      - ext_alt_phtml
+      - ext_alt_php5
+      - config_htaccess_addtype
+      - config_user_ini_auto_prepend
+      - config_web_config_handlers
+      - config_htaccess_sethandler
+      - polyglot_html_disguise
+      - path_filename_injection
+    conflicts_with_transforms:
+      - magic_gif_prefix
+      - magic_jpeg_prefix
+      - magic_png_prefix
+      - magic_bmp_prefix
+      - magic_pdf_prefix
+      - magic_zip_prefix
+      - magic_zero_width
+      - magic_case_variant
+      - polyglot_gif_short_tag
+      - polyglot_jpeg_exif
+      - polyglot_png_text
+      - polyglot_png_lsb
+    conflict_message: 二次渲染会移除魔术字节；已选头部伪造/图片马骨架技术在二次渲染假设下可能失效。
+  - id: filename_sanitized
+    name: 文件名规范化/清理
+    description: 上传组件会 trim、去尾点、去分号或做路径清理；推荐观察规范化顺序的变体。
+    recommended_transforms:
+      - ext_trailing_space
+      - ext_trailing_dot
+      - ext_ntfs_ads
+      - ext_semicolon
+      - ext_double_append_image
+      - ext_double_php_last
+      - path_url_encoded
+      - enc_filename_url
+      - enc_filename_double_url
+      - ext_null_byte
+  - id: filename_regex_block
+    name: 文件名正则过滤
+    description: 使用正则拦截可疑文件名模式；推荐大小写、双写、编码与 Unicode 变体，但都需逐项验证。
+    recommended_transforms:
+      - ext_case_mix
+      - ext_case_alt_combo
+      - ext_double_write_php
+      - ext_double_append_image
+      - ext_double_php_last
+      - ext_url_encoded_space
+      - ext_unicode_dot
+      - ext_multi_dot
+      - enc_filename_url
+      - enc_filename_double_url
+      - enc_unicode_normalize
+      - enc_filename_base64
+      - ext_alt_phtml
+  - id: waf_regex_php
+    name: WAF 内容正则（PHP 关键字）
+    description: 中间层对 PHP 扩展名/危险函数做正则匹配；推荐语法层变换，不涉及厂商私有规则。
+    recommended_transforms:
+      - ext_case_mix
+      - ext_case_alt_combo
+      - ext_double_write_php
+      - ext_alt_phtml
+      - ext_alt_php5
+      - ext_double_append_image
+      - enc_filename_url
+      - enc_filename_double_url
+      - ext_url_encoded_space
+      - magic_case_variant
+      - ct_case_space
+      - polyglot_gif_short_tag
+  - id: waf_regex_content
+    name: WAF 内容正则（脚本/标签）
+    description: 中间层检查正文中的脚本关键字或标签；推荐图片马、编码边界与传输形状变体。
+    recommended_transforms:
+      - polyglot_gif_short_tag
+      - polyglot_jpeg_exif
+      - polyglot_png_text
+      - polyglot_svg_script
+      - magic_gif_prefix
+      - magic_zero_width
+      - ct_multipart_dual_type
+      - ct_duplicate_header
+      - enc_multipart_boundary
+      - polyglot_gif_comment
+  - id: apache_only
+    name: 仅 Apache 相关
+    description: 假设目标由 Apache httpd 处理（或前端为 Apache）；推荐 mod_mime/.htaccess 与多扩展名差异。
+    recommended_transforms:
+      - config_htaccess_addtype
+      - config_htaccess_sethandler
+      - config_htaccess_handler
+      - config_htaccess_prepend
+      - config_htaccess_combo
+      - ext_double_php_last
+      - magic_gif_prefix
+      - polyglot_gif_short_tag
+      - race_htaccess_swap
+      - payload_image_jpg
+  - id: nginx_only
+    name: 仅 Nginx 相关
+    description: 假设目标由 Nginx 处理；推荐 URL 编码路径、边界变异与路径/配置解析差异提示。
+    recommended_transforms:
+      - path_url_encoded
+      - path_double_url_encoded
+      - ext_double_append_image
+      - magic_gif_prefix
+      - polyglot_png_text
+      - ct_octet_stream
+      - enc_multipart_boundary
+      - config_nginx_location_probe
+      - path_relative_traversal
+  - id: iis_only
+    name: 仅 IIS / Windows 相关
+    description: 假设目标为 IIS/Windows；推荐分号、NTFS 数据流、反斜杠与 web.config 骨架。
+    recommended_transforms:
+      - ext_semicolon
+      - ext_ntfs_ads
+      - ext_alt_asp_asa
+      - config_web_config_handlers
+      - path_backslash
+      - ext_trailing_dot
+      - ext_trailing_space
+      - ext_trailing_semicolon
+  - id: php_fpm_strict
+    name: PHP-FPM 严格扩展名
+    description: 假设 PHP-FPM 通过 security.limit_extensions 限制可执行扩展名；推荐 user_ini、路径与配置方向。
+    recommended_transforms:
+      - config_user_ini_auto_prepend
+      - config_htaccess_prepend
+      - path_relative_traversal
+      - ext_alt_php5
+      - ext_double_php_last
+      - magic_gif_prefix
+      - polyglot_gif_short_tag
+      - race_upload_tmp_dir
+  - id: nosniff_enabled
+    name: nosniff 已启用
+    description: 假设响应带 X-Content-Type-Options: nosniff；浏览器侧嗅探通常失效，推荐服务端配置/路径/竞争方向。
+    recommended_transforms:
+      - config_htaccess_addtype
+      - config_user_ini_auto_prepend
+      - ext_double_php_last
+      - race_upload_temp
+      - race_upload_concurrent
+      - path_filename_injection
+  - id: length_limit
+    name: 文件名长度受限
+    description: 假设上传组件对文件名/路径长度有限制；推荐短文件名、短扩展名与省略 Content-Type 的对比。
+    recommended_transforms:
+      - name_shorten
+      - ext_alt_pht
+      - ext_alt_php5
+      - ext_alt_php4
+      - ext_case_mix
+      - ct_omit
+      - path_leading_slash
+  - id: race_possible
+    name: 存在竞争条件窗口
+    description: 假设上传后有临时文件/清理窗口；仅生成人工验证的操作序列，不生成并发脚本。
+    recommended_transforms:
+      - race_upload_temp
+      - race_upload_tmp_dir
+      - race_htaccess_swap
+      - race_upload_concurrent
+      - race_before_delete
+      - path_filename_injection
+  - id: upload_path_controlled
+    name: 上传路径/文件名可控
+    description: 假设应用把客户端文件名用于目标路径拼接；推荐路径穿越、绝对路径与编码变体。
+    recommended_transforms:
+      - path_relative_traversal
+      - path_absolute
+      - path_filename_injection
+      - path_url_encoded
+      - path_double_url_encoded
+      - path_backslash
+      - path_leading_slash
+      - path_repeated_slashes
+  - id: htaccess_allowed
+    name: 上传目录允许 .htaccess
+    description: 假设 AllowOverride 允许上传目录中的 .htaccess；推荐配置骨架与竞争替换的人工序列。
+    recommended_transforms:
+      - config_htaccess_addtype
+      - config_htaccess_sethandler
+      - config_htaccess_handler
+      - config_htaccess_prepend
+      - config_htaccess_combo
+      - race_htaccess_swap
+      - payload_image_jpg
+  - id: user_ini_allowed
+    name: .user.ini 可生效
+    description: 假设目标使用 PHP CGI/FastCGI 且允许 .user.ini；推荐 .user.ini 配置骨架与后续图片上传。
+    recommended_transforms:
+      - config_user_ini_auto_prepend
+      - payload_image_jpg
+      - path_relative_traversal
+      - ext_alt_php5
+      - ext_double_php_last

@@ -1,0 +1,16 @@
+# ${TITLE}
+# 变换链 ${CHAIN_ID} · 步骤 ${ORDER}/${TOTAL} · 置信度 ${CONFIDENCE}
+# Feistel 逆运算：逆轮序；若目标是 (L,R) -> (R, L^F(R,k))，逆为 (L,R) -> (R^F(L,k), L)
+
+ROUNDS = ${ROUNDS}
+ROUND_KEYS = [None] * ROUNDS  # {ROUND_KEYS} 占位：填入每轮子密钥
+
+def f_function(right: int, round_key: int) -> int:
+    # TODO: 与正变换完全相同的 F 函数（${F_HINT}）
+    raise NotImplementedError("F 函数需按反汇编补全（{F_FUNCTION}）")
+
+def ${FUNC_NAME}(block: tuple[int, int]) -> tuple[int, int]:
+    left, right = block
+    for round_index in range(ROUNDS - 1, -1, -1):
+        left, right = right ^ f_function(left, ROUND_KEYS[round_index]), left
+    return left, right

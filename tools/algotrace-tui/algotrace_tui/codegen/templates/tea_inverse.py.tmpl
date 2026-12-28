@@ -1,0 +1,15 @@
+# ${TITLE}
+# 变换链 ${CHAIN_ID} · 步骤 ${ORDER}/${TOTAL} · 置信度 ${CONFIDENCE}
+# TEA 逆运算，${ROUNDS} 轮，delta = ${DELTA}
+
+KEY = [${KEY_ITEMS}]${KEY_COMMENT}
+ROUNDS = ${ROUNDS}
+DELTA = ${DELTA}
+
+def ${FUNC_NAME}(v0: int, v1: int) -> tuple[int, int]:
+    sum_ = (DELTA * ROUNDS) & 0xFFFFFFFF
+    for _ in range(ROUNDS):
+        v1 = (v1 - (((v0 << 4) + KEY[2]) ^ (v0 + sum_) ^ ((v0 >> 5) + KEY[3]))) & 0xFFFFFFFF
+        v0 = (v0 - (((v1 << 4) + KEY[0]) ^ (v1 + sum_) ^ ((v1 >> 5) + KEY[1]))) & 0xFFFFFFFF
+        sum_ = (sum_ - DELTA) & 0xFFFFFFFF
+    return v0, v1

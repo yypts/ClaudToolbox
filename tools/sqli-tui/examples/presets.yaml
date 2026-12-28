@@ -1,0 +1,5 @@
+# Copy to ~/.sqli-tui/presets.yaml, or to <project>/presets/presets.yaml.
+# Lists append to the built-in group with the same name.
+mysql:
+  "自定义探测":
+    - "' AND 2024=2024-- -"

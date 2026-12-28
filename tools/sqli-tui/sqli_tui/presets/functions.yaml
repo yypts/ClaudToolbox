@@ -1,0 +1,1402 @@
+# Built-in function syntax templates.  All names and syntax are data-driven.
+# User overrides: ~/.sqli-tui/functions.yaml (same shape).
+
+- name: "CONCAT"
+  category: "string"
+  dialect: "mysql"
+  signature: "CONCAT(a, b)"
+  template: "CONCAT({a}, {b})"
+  aliases: ["concat"]
+  description: "连接多个字符串，任一参数为 NULL 时返回 NULL"
+  injection_use: "在回显位拼接多个表达式"
+  equivalent:
+    mssql: "CONCAT"
+    postgresql: "CONCAT"
+    oracle: "CONCAT"
+
+- name: "SUBSTRING"
+  category: "string"
+  dialect: "mysql"
+  signature: "SUBSTRING(expr, start, length)"
+  template: "SUBSTRING({expr}, {start}, {length})"
+  aliases: ["substring", "substr", "mid"]
+  description: "从指定位置截取子串，MID 为等价别名"
+  injection_use: "逐字符提取数据"
+  equivalent:
+    mssql: "SUBSTRING"
+    postgresql: "SUBSTRING"
+    oracle: "SUBSTR"
+
+- name: "LENGTH"
+  category: "string"
+  dialect: "mysql"
+  signature: "LENGTH(expr)"
+  template: "LENGTH({expr})"
+  aliases: ["length", "char_length"]
+  description: "返回字符串字节长度；CHAR_LENGTH 按字符计数"
+  injection_use: "长度条件盲注"
+  equivalent:
+    mssql: "LEN"
+    postgresql: "LENGTH"
+    oracle: "LENGTH"
+
+- name: "GROUP_CONCAT"
+  category: "aggregate"
+  dialect: "mysql"
+  signature: "GROUP_CONCAT(expr [ORDER BY ...] [SEPARATOR sep])"
+  template: "GROUP_CONCAT({expr} SEPARATOR {sep})"
+  aliases: ["group_concat", "gconcat"]
+  description: "将多行值聚合为一个字符串，可指定分隔符"
+  injection_use: "UNION 回显多行合并"
+  equivalent:
+    mssql: "STRING_AGG"
+    postgresql: "STRING_AGG"
+    oracle: "LISTAGG"
+
+- name: "IFNULL"
+  category: "conditional"
+  dialect: "mysql"
+  signature: "IFNULL(expr, fallback)"
+  template: "IFNULL({expr}, {fallback})"
+  aliases: ["ifnull", "isnull"]
+  description: "expr 为 NULL 时返回 fallback"
+  injection_use: "避免 NULL 干扰回显"
+  equivalent:
+    mssql: "ISNULL"
+    postgresql: "COALESCE"
+    oracle: "NVL"
+
+- name: "COALESCE"
+  category: "conditional"
+  dialect: "mysql"
+  signature: "COALESCE(expr, fallback, ...)"
+  template: "COALESCE({expr}, {fallback})"
+  aliases: ["coalesce"]
+  description: "返回第一个非 NULL 表达式"
+  injection_use: "跨方言的空值兜底"
+  equivalent:
+    mssql: "COALESCE"
+    postgresql: "COALESCE"
+    oracle: "COALESCE"
+
+- name: "IF"
+  category: "conditional"
+  dialect: "mysql"
+  signature: "IF(cond, a, b)"
+  template: "IF({cond}, {a}, {b})"
+  aliases: ["if"]
+  description: "条件为真返回 a，否则返回 b"
+  injection_use: "条件盲注与分支回显"
+  equivalent:
+    mssql: "IIF"
+    postgresql: "CASE"
+    oracle: "DECODE"
+
+- name: "CASE"
+  category: "conditional"
+  dialect: "mysql"
+  signature: "CASE WHEN cond THEN a ELSE b END"
+  template: "CASE WHEN {cond} THEN {a} ELSE {b} END"
+  aliases: ["case"]
+  description: "标准 SQL 条件表达式，各数据库通用"
+  injection_use: "没有专有函数时的条件判断"
+  equivalent:
+    mssql: "CASE"
+    postgresql: "CASE"
+    oracle: "CASE"
+
+- name: "CAST"
+  category: "convert"
+  dialect: "mysql"
+  signature: "CAST(expr AS type)"
+  template: "CAST({expr} AS {type})"
+  aliases: ["cast"]
+  description: "将表达式转换为指定类型"
+  injection_use: "类型差异与报错注入"
+  equivalent:
+    mssql: "CAST"
+    postgresql: "CAST"
+    oracle: "CAST"
+
+- name: "CONVERT"
+  category: "convert"
+  dialect: "mysql"
+  signature: "CONVERT(type, expr)"
+  template: "CONVERT({type}, {expr})"
+  aliases: ["convert"]
+  description: "MySQL 的 CONVERT 目标类型写在参数前面"
+  injection_use: "报错注入的类型转换"
+  equivalent:
+    mssql: "CONVERT"
+    postgresql: "CAST"
+    oracle: "CAST"
+
+- name: "NOW"
+  category: "datetime"
+  dialect: "mysql"
+  signature: "NOW()"
+  template: "NOW()"
+  aliases: ["now", "current_timestamp"]
+  description: "返回当前日期时间"
+  injection_use: "时间条件判断"
+  equivalent:
+    mssql: "GETDATE"
+    postgresql: "NOW"
+    oracle: "SYSDATE"
+
+- name: "SYSDATE"
+  category: "datetime"
+  dialect: "mysql"
+  signature: "SYSDATE()"
+  template: "SYSDATE()"
+  aliases: ["sysdate"]
+  description: "返回当前日期时间，受 sysdate_is_now 设置影响"
+  injection_use: "时间条件或延迟比较"
+  equivalent:
+    mssql: "GETDATE"
+    postgresql: "CURRENT_TIMESTAMP"
+    oracle: "SYSDATE"
+
+- name: "@@VERSION"
+  category: "system"
+  dialect: "mysql"
+  signature: "@@version"
+  template: "@@version"
+  aliases: ["version", "@@version"]
+  description: "MySQL 版本字符串"
+  injection_use: "版本指纹识别"
+  equivalent:
+    mssql: "@@VERSION"
+    postgresql: "VERSION"
+    oracle: "V$VERSION"
+
+- name: "VERSION"
+  category: "system"
+  dialect: "mysql"
+  signature: "VERSION()"
+  template: "VERSION()"
+  aliases: ["version_fn"]
+  description: "以函数形式返回版本"
+  injection_use: "版本指纹识别的函数写法"
+  equivalent:
+    mssql: "@@VERSION"
+    postgresql: "VERSION"
+    oracle: "V$VERSION"
+
+- name: "USER"
+  category: "system"
+  dialect: "mysql"
+  signature: "USER()"
+  template: "USER()"
+  aliases: ["user", "current_user"]
+  description: "当前数据库用户名及主机"
+  injection_use: "身份指纹探测"
+  equivalent:
+    mssql: "SUSER_NAME"
+    postgresql: "CURRENT_USER"
+    oracle: "USER"
+
+- name: "DATABASE"
+  category: "system"
+  dialect: "mysql"
+  signature: "DATABASE()"
+  template: "DATABASE()"
+  aliases: ["database", "db_name"]
+  description: "当前数据库名"
+  injection_use: "库名探测"
+  equivalent:
+    mssql: "DB_NAME"
+    postgresql: "CURRENT_DATABASE"
+    oracle: "SYS_CONTEXT"
+
+- name: "SLEEP"
+  category: "delay"
+  dialect: "mysql"
+  signature: "SLEEP(seconds)"
+  template: "SLEEP({seconds})"
+  aliases: ["sleep"]
+  description: "阻塞指定秒数，返回 0"
+  injection_use: "时间盲注"
+  equivalent:
+    mssql: "WAITFOR DELAY"
+    postgresql: "PG_SLEEP"
+    oracle: "DBMS_PIPE.RECEIVE_MESSAGE"
+
+- name: "BENCHMARK"
+  category: "delay"
+  dialect: "mysql"
+  signature: "BENCHMARK(count, expr)"
+  template: "BENCHMARK({count}, MD5('{seed}'))"
+  aliases: ["benchmark"]
+  description: "重复执行表达式 count 次，用于消耗 CPU"
+  injection_use: "时间盲注的 CPU 消耗写法"
+  equivalent:
+    mssql: "WAITFOR DELAY"
+    postgresql: "PG_SLEEP"
+    oracle: "DBMS_LOCK.SLEEP"
+
+- name: "EXTRACTVALUE"
+  category: "error"
+  dialect: "mysql"
+  signature: "EXTRACTVALUE(xml, xpath)"
+  template: "EXTRACTVALUE(1, CONCAT(0x7e, {expr}))"
+  aliases: ["extractvalue"]
+  description: "XPath 解析错误会把表达式内容带入报错"
+  injection_use: "报错注入回显"
+  equivalent:
+    mssql: "CONVERT_INT"
+    postgresql: "CAST_INT"
+    oracle: "CTXSYS_DRITHSX_SN"
+
+- name: "UPDATEXML"
+  category: "error"
+  dialect: "mysql"
+  signature: "UPDATEXML(xml, xpath, new_xml)"
+  template: "UPDATEXML(1, CONCAT(0x7e, {expr}), 1)"
+  aliases: ["updatexml"]
+  description: "XML 更新路径错误可回显表达式内容"
+  injection_use: "报错注入回显"
+  equivalent:
+    mssql: "CONVERT_INT"
+    postgresql: "CAST_INT"
+    oracle: "CTXSYS_DRITHSX_SN"
+
+- name: "MD5"
+  category: "hash"
+  dialect: "mysql"
+  signature: "MD5(expr)"
+  template: "MD5({expr})"
+  aliases: ["md5"]
+  description: "计算 MD5 摘要"
+  injection_use: "哈希比较盲注"
+  equivalent:
+    mssql: "HASHBYTES"
+    postgresql: "MD5"
+    oracle: "STANDARD_HASH"
+
+- name: "SHA1"
+  category: "hash"
+  dialect: "mysql"
+  signature: "SHA1(expr)"
+  template: "SHA1({expr})"
+  aliases: ["sha1"]
+  description: "计算 SHA-1 摘要"
+  injection_use: "哈希比较盲注"
+  equivalent:
+    mssql: "HASHBYTES"
+    postgresql: "DIGEST"
+    oracle: "STANDARD_HASH"
+
+- name: "SHA2"
+  category: "hash"
+  dialect: "mysql"
+  signature: "SHA2(expr, bits)"
+  template: "SHA2({expr}, {bits})"
+  aliases: ["sha2"]
+  description: "计算指定长度的 SHA-2 摘要"
+  injection_use: "哈希比较盲注"
+  equivalent:
+    mssql: "HASHBYTES"
+    postgresql: "DIGEST"
+    oracle: "STANDARD_HASH"
+
+- name: "REGEXP_LIKE"
+  category: "regex"
+  dialect: "mysql"
+  signature: "REGEXP_LIKE(expr, pattern)"
+  template: "REGEXP_LIKE({expr}, '{pattern}')"
+  aliases: ["regexp_like", "regexp"]
+  description: "正则匹配，返回布尔值"
+  injection_use: "正则条件盲注"
+  equivalent:
+    mssql: "PATINDEX"
+    postgresql: "SIMILAR TO"
+    oracle: "REGEXP_LIKE"
+
+- name: "JSON_EXTRACT"
+  category: "json"
+  dialect: "mysql"
+  signature: "JSON_EXTRACT(json_doc, path)"
+  template: "JSON_EXTRACT({expr}, '{path}')"
+  aliases: ["json_extract", "json_query"]
+  description: "读取 JSON 文档中的路径值"
+  injection_use: "JSON 数据提取"
+  equivalent:
+    mssql: "JSON_VALUE"
+    postgresql: "JSONB_EXTRACT_PATH_TEXT"
+    oracle: "JSON_VALUE"
+
+- name: "CONCAT"
+  category: "string"
+  dialect: "mssql"
+  signature: "a + b"
+  template: "({a} + {b})"
+  aliases: ["concat", "plus"]
+  description: "使用 + 连接字符串；任一操作数为 NULL 时结果为 NULL"
+  injection_use: "在回显位拼接多个表达式"
+  equivalent:
+    mysql: "CONCAT"
+    postgresql: "CONCAT"
+    oracle: "CONCAT"
+
+- name: "SUBSTRING"
+  category: "string"
+  dialect: "mssql"
+  signature: "SUBSTRING(expr, start, length)"
+  template: "SUBSTRING({expr}, {start}, {length})"
+  aliases: ["substring", "substr"]
+  description: "从指定位置截取子串"
+  injection_use: "逐字符提取数据"
+  equivalent:
+    mysql: "SUBSTRING"
+    postgresql: "SUBSTRING"
+    oracle: "SUBSTR"
+
+- name: "LEN"
+  category: "string"
+  dialect: "mssql"
+  signature: "LEN(expr)"
+  template: "LEN({expr})"
+  aliases: ["len", "length"]
+  description: "返回字符串长度，不计算尾随空格"
+  injection_use: "长度条件盲注"
+  equivalent:
+    mysql: "LENGTH"
+    postgresql: "LENGTH"
+    oracle: "LENGTH"
+
+- name: "STRING_AGG"
+  category: "aggregate"
+  dialect: "mssql"
+  signature: "STRING_AGG(expr, separator)"
+  template: "STRING_AGG({expr}, '{sep}')"
+  aliases: ["string_agg", "group_concat"]
+  description: "SQL Server 2017+ 多行聚合连接"
+  injection_use: "UNION 回显多行合并"
+  equivalent:
+    mysql: "GROUP_CONCAT"
+    postgresql: "STRING_AGG"
+    oracle: "LISTAGG"
+
+- name: "ISNULL"
+  category: "conditional"
+  dialect: "mssql"
+  signature: "ISNULL(expr, fallback)"
+  template: "ISNULL({expr}, {fallback})"
+  aliases: ["isnull", "ifnull"]
+  description: "expr 为 NULL 时返回 fallback"
+  injection_use: "避免 NULL 干扰回显"
+  equivalent:
+    mysql: "IFNULL"
+    postgresql: "COALESCE"
+    oracle: "NVL"
+
+- name: "COALESCE"
+  category: "conditional"
+  dialect: "mssql"
+  signature: "COALESCE(expr, fallback, ...)"
+  template: "COALESCE({expr}, {fallback})"
+  aliases: ["coalesce"]
+  description: "返回第一个非 NULL 表达式"
+  injection_use: "跨方言的空值兜底"
+  equivalent:
+    mysql: "COALESCE"
+    postgresql: "COALESCE"
+    oracle: "COALESCE"
+
+- name: "IIF"
+  category: "conditional"
+  dialect: "mssql"
+  signature: "IIF(cond, a, b)"
+  template: "IIF({cond}, {a}, {b})"
+  aliases: ["iif"]
+  description: "条件为真返回 a，否则返回 b"
+  injection_use: "条件盲注与分支回显"
+  equivalent:
+    mysql: "IF"
+    postgresql: "CASE"
+    oracle: "DECODE"
+
+- name: "CASE"
+  category: "conditional"
+  dialect: "mssql"
+  signature: "CASE WHEN cond THEN a ELSE b END"
+  template: "CASE WHEN {cond} THEN {a} ELSE {b} END"
+  aliases: ["case"]
+  description: "标准 SQL 条件表达式，各数据库通用"
+  injection_use: "没有专有函数时的条件判断"
+  equivalent:
+    mysql: "CASE"
+    postgresql: "CASE"
+    oracle: "CASE"
+
+- name: "CAST"
+  category: "convert"
+  dialect: "mssql"
+  signature: "CAST(expr AS type)"
+  template: "CAST({expr} AS {type})"
+  aliases: ["cast"]
+  description: "将表达式转换为指定类型"
+  injection_use: "类型差异与报错注入"
+  equivalent:
+    mysql: "CAST"
+    postgresql: "CAST"
+    oracle: "CAST"
+
+- name: "CONVERT"
+  category: "convert"
+  dialect: "mssql"
+  signature: "CONVERT(type, expr)"
+  template: "CONVERT({type}, {expr})"
+  aliases: ["convert"]
+  description: "SQL Server 的 CONVERT 目标类型写在参数前面"
+  injection_use: "类型转换与报错注入"
+  equivalent:
+    mysql: "CONVERT"
+    postgresql: "CAST"
+    oracle: "CAST"
+
+- name: "GETDATE"
+  category: "datetime"
+  dialect: "mssql"
+  signature: "GETDATE()"
+  template: "GETDATE()"
+  aliases: ["getdate"]
+  description: "返回当前日期时间"
+  injection_use: "时间条件判断"
+  equivalent:
+    mysql: "NOW"
+    postgresql: "NOW"
+    oracle: "SYSDATE"
+
+- name: "CURRENT_TIMESTAMP"
+  category: "datetime"
+  dialect: "mssql"
+  signature: "CURRENT_TIMESTAMP"
+  template: "CURRENT_TIMESTAMP"
+  aliases: ["current_timestamp"]
+  description: "标准 SQL 当前时间戳"
+  injection_use: "时间条件判断"
+  equivalent:
+    mysql: "NOW"
+    postgresql: "CURRENT_TIMESTAMP"
+    oracle: "CURRENT_TIMESTAMP"
+
+- name: "@@VERSION"
+  category: "system"
+  dialect: "mssql"
+  signature: "@@version"
+  template: "@@version"
+  aliases: ["version", "@@version"]
+  description: "SQL Server 版本字符串"
+  injection_use: "版本指纹识别"
+  equivalent:
+    mysql: "@@VERSION"
+    postgresql: "VERSION"
+    oracle: "V$VERSION"
+
+- name: "SUSER_NAME"
+  category: "system"
+  dialect: "mssql"
+  signature: "SUSER_NAME()"
+  template: "SUSER_NAME()"
+  aliases: ["suser_name", "user"]
+  description: "当前登录名"
+  injection_use: "身份指纹探测"
+  equivalent:
+    mysql: "USER"
+    postgresql: "CURRENT_USER"
+    oracle: "USER"
+
+- name: "DB_NAME"
+  category: "system"
+  dialect: "mssql"
+  signature: "DB_NAME()"
+  template: "DB_NAME()"
+  aliases: ["db_name", "database"]
+  description: "当前数据库名"
+  injection_use: "库名探测"
+  equivalent:
+    mysql: "DATABASE"
+    postgresql: "CURRENT_DATABASE"
+    oracle: "SYS_CONTEXT"
+
+- name: "WAITFOR"
+  category: "delay"
+  dialect: "mssql"
+  signature: "WAITFOR DELAY 'hh:mm:ss'"
+  template: "WAITFOR DELAY '0:0:{seconds}'"
+  aliases: ["waitfor", "waitfor delay", "delay"]
+  description: "让当前语句等待指定时间"
+  injection_use: "时间盲注"
+  equivalent:
+    mysql: "SLEEP"
+    postgresql: "PG_SLEEP"
+    oracle: "DBMS_PIPE.RECEIVE_MESSAGE"
+
+- name: "CONVERT_INT"
+  category: "error"
+  dialect: "mssql"
+  signature: "CONVERT(int, (...))"
+  template: "CONVERT(int, ({expr}))"
+  aliases: ["convert_int", "error_convert"]
+  description: "把表达式转换为 int，转换失败时错误信息带出内容"
+  injection_use: "报错注入"
+  equivalent:
+    mysql: "EXTRACTVALUE"
+    postgresql: "CAST_INT"
+    oracle: "CTXSYS_DRITHSX_SN"
+
+- name: "HASHBYTES"
+  category: "hash"
+  dialect: "mssql"
+  signature: "HASHBYTES('alg', expr)"
+  template: "HASHBYTES('{alg}', {expr})"
+  aliases: ["hashbytes"]
+  description: "按指定算法计算哈希"
+  injection_use: "哈希比较盲注"
+  equivalent:
+    mysql: "SHA2"
+    postgresql: "DIGEST"
+    oracle: "STANDARD_HASH"
+
+- name: "PATINDEX"
+  category: "regex"
+  dialect: "mssql"
+  signature: "PATINDEX('%pattern%', expr)"
+  template: "PATINDEX('%{pattern}%', {expr})"
+  aliases: ["patindex"]
+  description: "返回模式首次出现的位置，支持通配符"
+  injection_use: "模式匹配盲注"
+  equivalent:
+    mysql: "REGEXP_LIKE"
+    postgresql: "SIMILAR TO"
+    oracle: "REGEXP_LIKE"
+
+- name: "JSON_VALUE"
+  category: "json"
+  dialect: "mssql"
+  signature: "JSON_VALUE(expr, path)"
+  template: "JSON_VALUE({expr}, '{path}')"
+  aliases: ["json_value", "json_extract"]
+  description: "提取 JSON 标量值"
+  injection_use: "JSON 数据提取"
+  equivalent:
+    mysql: "JSON_EXTRACT"
+    postgresql: "JSONB_EXTRACT_PATH_TEXT"
+    oracle: "JSON_VALUE"
+
+- name: "JSON_QUERY"
+  category: "json"
+  dialect: "mssql"
+  signature: "JSON_QUERY(expr, path)"
+  template: "JSON_QUERY({expr}, '{path}')"
+  aliases: ["json_query"]
+  description: "提取 JSON 对象或数组"
+  injection_use: "JSON 数据提取"
+  equivalent:
+    mysql: "JSON_EXTRACT"
+    postgresql: "JSONB_EXTRACT_PATH_TEXT"
+    oracle: "JSON_QUERY"
+
+- name: "CONCAT"
+  category: "string"
+  dialect: "postgresql"
+  signature: "a || b"
+  template: "({a} || {b})"
+  aliases: ["concat", "pipe"]
+  description: "使用 || 连接字符串，NULL 会传播"
+  injection_use: "在回显位拼接多个表达式"
+  equivalent:
+    mysql: "CONCAT"
+    mssql: "CONCAT"
+    oracle: "CONCAT"
+
+- name: "SUBSTRING"
+  category: "string"
+  dialect: "postgresql"
+  signature: "SUBSTRING(expr FROM start FOR length)"
+  template: "SUBSTRING({expr} FROM {start} FOR {length})"
+  aliases: ["substring", "substr"]
+  description: "从指定位置截取子串"
+  injection_use: "逐字符提取数据"
+  equivalent:
+    mysql: "SUBSTRING"
+    mssql: "SUBSTRING"
+    oracle: "SUBSTR"
+
+- name: "LENGTH"
+  category: "string"
+  dialect: "postgresql"
+  signature: "LENGTH(expr)"
+  template: "LENGTH({expr})"
+  aliases: ["length"]
+  description: "返回字符串长度"
+  injection_use: "长度条件盲注"
+  equivalent:
+    mysql: "LENGTH"
+    mssql: "LEN"
+    oracle: "LENGTH"
+
+- name: "STRING_AGG"
+  category: "aggregate"
+  dialect: "postgresql"
+  signature: "STRING_AGG(expr, separator [ORDER BY ...])"
+  template: "STRING_AGG({expr}, '{sep}')"
+  aliases: ["string_agg", "group_concat"]
+  description: "将多行值聚合为一个字符串"
+  injection_use: "UNION 回显多行合并"
+  equivalent:
+    mysql: "GROUP_CONCAT"
+    mssql: "STRING_AGG"
+    oracle: "LISTAGG"
+
+- name: "COALESCE"
+  category: "conditional"
+  dialect: "postgresql"
+  signature: "COALESCE(expr, fallback, ...)"
+  template: "COALESCE({expr}, {fallback})"
+  aliases: ["coalesce"]
+  description: "返回第一个非 NULL 表达式"
+  injection_use: "跨方言的空值兜底"
+  equivalent:
+    mysql: "COALESCE"
+    mssql: "COALESCE"
+    oracle: "COALESCE"
+
+- name: "CASE"
+  category: "conditional"
+  dialect: "postgresql"
+  signature: "CASE WHEN cond THEN a ELSE b END"
+  template: "CASE WHEN {cond} THEN {a} ELSE {b} END"
+  aliases: ["case"]
+  description: "标准 SQL 条件表达式，各数据库通用"
+  injection_use: "没有专有函数时的条件判断"
+  equivalent:
+    mysql: "CASE"
+    mssql: "CASE"
+    oracle: "CASE"
+
+- name: "CAST"
+  category: "convert"
+  dialect: "postgresql"
+  signature: "CAST(expr AS type)"
+  template: "CAST({expr} AS {type})"
+  aliases: ["cast"]
+  description: "将表达式转换为指定类型"
+  injection_use: "类型差异与报错注入"
+  equivalent:
+    mysql: "CAST"
+    mssql: "CAST"
+    oracle: "CAST"
+
+- name: "::"
+  category: "convert"
+  dialect: "postgresql"
+  signature: "expr::type"
+  template: "({expr})::{type}"
+  aliases: ["cast", "double_colon"]
+  description: "PostgreSQL 类型转换操作符"
+  injection_use: "简洁的类型转换"
+  equivalent:
+    mysql: "CAST"
+    mssql: "CAST"
+    oracle: "CAST"
+
+- name: "NOW"
+  category: "datetime"
+  dialect: "postgresql"
+  signature: "NOW()"
+  template: "NOW()"
+  aliases: ["now"]
+  description: "返回当前事务的开始时间"
+  injection_use: "时间条件判断"
+  equivalent:
+    mysql: "NOW"
+    mssql: "GETDATE"
+    oracle: "SYSDATE"
+
+- name: "CURRENT_TIMESTAMP"
+  category: "datetime"
+  dialect: "postgresql"
+  signature: "CURRENT_TIMESTAMP"
+  template: "CURRENT_TIMESTAMP"
+  aliases: ["current_timestamp"]
+  description: "标准 SQL 当前时间戳"
+  injection_use: "时间条件判断"
+  equivalent:
+    mysql: "NOW"
+    mssql: "CURRENT_TIMESTAMP"
+    oracle: "CURRENT_TIMESTAMP"
+
+- name: "VERSION"
+  category: "system"
+  dialect: "postgresql"
+  signature: "version()"
+  template: "version()"
+  aliases: ["version", "@@version"]
+  description: "PostgreSQL 版本字符串"
+  injection_use: "版本指纹识别"
+  equivalent:
+    mysql: "@@VERSION"
+    mssql: "@@VERSION"
+    oracle: "V$VERSION"
+
+- name: "CURRENT_USER"
+  category: "system"
+  dialect: "postgresql"
+  signature: "CURRENT_USER"
+  template: "CURRENT_USER"
+  aliases: ["current_user", "user"]
+  description: "当前数据库角色"
+  injection_use: "身份指纹探测"
+  equivalent:
+    mysql: "USER"
+    mssql: "SUSER_NAME"
+    oracle: "USER"
+
+- name: "CURRENT_DATABASE"
+  category: "system"
+  dialect: "postgresql"
+  signature: "current_database()"
+  template: "current_database()"
+  aliases: ["current_database", "database"]
+  description: "当前数据库名"
+  injection_use: "库名探测"
+  equivalent:
+    mysql: "DATABASE"
+    mssql: "DB_NAME"
+    oracle: "SYS_CONTEXT"
+
+- name: "PG_SLEEP"
+  category: "delay"
+  dialect: "postgresql"
+  signature: "pg_sleep(seconds)"
+  template: "pg_sleep({seconds})"
+  aliases: ["pg_sleep", "sleep"]
+  description: "阻塞当前会话指定秒数"
+  injection_use: "时间盲注"
+  equivalent:
+    mysql: "SLEEP"
+    mssql: "WAITFOR DELAY"
+    oracle: "DBMS_PIPE.RECEIVE_MESSAGE"
+
+- name: "CAST_INT"
+  category: "error"
+  dialect: "postgresql"
+  signature: "CAST((...) AS int)"
+  template: "CAST(({expr}) AS int)"
+  aliases: ["cast_int", "error_cast"]
+  description: "转换为 int 失败时带出表达式内容"
+  injection_use: "报错注入"
+  equivalent:
+    mysql: "EXTRACTVALUE"
+    mssql: "CONVERT_INT"
+    oracle: "CTXSYS_DRITHSX_SN"
+
+- name: "MD5"
+  category: "hash"
+  dialect: "postgresql"
+  signature: "MD5(expr)"
+  template: "MD5({expr})"
+  aliases: ["md5"]
+  description: "计算 MD5 摘要"
+  injection_use: "哈希比较盲注"
+  equivalent:
+    mysql: "MD5"
+    mssql: "HASHBYTES"
+    oracle: "STANDARD_HASH"
+
+- name: "DIGEST"
+  category: "hash"
+  dialect: "postgresql"
+  signature: "DIGEST(expr, alg)"
+  template: "DIGEST({expr}, '{alg}')"
+  aliases: ["digest", "hash"]
+  description: "pgcrypto 扩展摘要函数，算法使用 openpgp 名称"
+  injection_use: "哈希比较盲注"
+  equivalent:
+    mysql: "SHA2"
+    mssql: "HASHBYTES"
+    oracle: "STANDARD_HASH"
+
+- name: "SIMILAR TO"
+  category: "regex"
+  dialect: "postgresql"
+  signature: "expr SIMILAR TO pattern"
+  template: "{expr} SIMILAR TO '{pattern}'"
+  aliases: ["similar", "similar_to", "regex"]
+  description: "SQL 标准正则匹配操作符"
+  injection_use: "正则条件盲注"
+  equivalent:
+    mysql: "REGEXP_LIKE"
+    mssql: "PATINDEX"
+    oracle: "REGEXP_LIKE"
+
+- name: "JSONB_EXTRACT_PATH_TEXT"
+  category: "json"
+  dialect: "postgresql"
+  signature: "JSONB_EXTRACT_PATH_TEXT(expr, path...)"
+  template: "JSONB_EXTRACT_PATH_TEXT({expr}, '{path}')"
+  aliases: ["jsonb_extract", "json_extract", "json_value"]
+  description: "按路径提取 JSON 文本值"
+  injection_use: "JSON 数据提取"
+  equivalent:
+    mysql: "JSON_EXTRACT"
+    mssql: "JSON_VALUE"
+    oracle: "JSON_VALUE"
+
+- name: "CONCAT"
+  category: "string"
+  dialect: "oracle"
+  signature: "a || b"
+  template: "({a} || {b})"
+  aliases: ["concat", "pipe"]
+  description: "使用 || 连接字符串"
+  injection_use: "在回显位拼接多个表达式"
+  equivalent:
+    mysql: "CONCAT"
+    mssql: "CONCAT"
+    postgresql: "CONCAT"
+
+- name: "SUBSTR"
+  category: "string"
+  dialect: "oracle"
+  signature: "SUBSTR(expr, start, length)"
+  template: "SUBSTR({expr}, {start}, {length})"
+  aliases: ["substr", "substring"]
+  description: "从指定位置截取子串"
+  injection_use: "逐字符提取数据"
+  equivalent:
+    mysql: "SUBSTRING"
+    mssql: "SUBSTRING"
+    postgresql: "SUBSTRING"
+
+- name: "LENGTH"
+  category: "string"
+  dialect: "oracle"
+  signature: "LENGTH(expr)"
+  template: "LENGTH({expr})"
+  aliases: ["length"]
+  description: "返回字符串长度"
+  injection_use: "长度条件盲注"
+  equivalent:
+    mysql: "LENGTH"
+    mssql: "LEN"
+    postgresql: "LENGTH"
+
+- name: "LISTAGG"
+  category: "aggregate"
+  dialect: "oracle"
+  signature: "LISTAGG(expr, sep) WITHIN GROUP (ORDER BY ...)"
+  template: "LISTAGG({expr}, '{sep}') WITHIN GROUP (ORDER BY {order})"
+  aliases: ["listagg", "group_concat"]
+  description: "将多行值聚合为一个字符串"
+  injection_use: "UNION 回显多行合并"
+  equivalent:
+    mysql: "GROUP_CONCAT"
+    mssql: "STRING_AGG"
+    postgresql: "STRING_AGG"
+
+- name: "NVL"
+  category: "conditional"
+  dialect: "oracle"
+  signature: "NVL(expr, fallback)"
+  template: "NVL({expr}, {fallback})"
+  aliases: ["nvl", "ifnull"]
+  description: "expr 为 NULL 时返回 fallback"
+  injection_use: "避免 NULL 干扰回显"
+  equivalent:
+    mysql: "IFNULL"
+    mssql: "ISNULL"
+    postgresql: "COALESCE"
+
+- name: "COALESCE"
+  category: "conditional"
+  dialect: "oracle"
+  signature: "COALESCE(expr, fallback, ...)"
+  template: "COALESCE({expr}, {fallback})"
+  aliases: ["coalesce"]
+  description: "返回第一个非 NULL 表达式"
+  injection_use: "跨方言的空值兜底"
+  equivalent:
+    mysql: "COALESCE"
+    mssql: "COALESCE"
+    postgresql: "COALESCE"
+
+- name: "CASE"
+  category: "conditional"
+  dialect: "oracle"
+  signature: "CASE WHEN cond THEN a ELSE b END"
+  template: "CASE WHEN {cond} THEN {a} ELSE {b} END"
+  aliases: ["case"]
+  description: "标准 SQL 条件表达式，各数据库通用"
+  injection_use: "没有专有函数时的条件判断"
+  equivalent:
+    mysql: "CASE"
+    mssql: "CASE"
+    postgresql: "CASE"
+
+- name: "DECODE"
+  category: "conditional"
+  dialect: "oracle"
+  signature: "DECODE(expr, match, a, b)"
+  template: "DECODE({expr}, {match}, {a}, {b})"
+  aliases: ["decode"]
+  description: "比较 expr 与 match，相等返回 a，否则返回 b"
+  injection_use: "条件盲注与分支回显"
+  equivalent:
+    mysql: "IF"
+    mssql: "IIF"
+    postgresql: "CASE"
+
+- name: "CAST"
+  category: "convert"
+  dialect: "oracle"
+  signature: "CAST(expr AS type)"
+  template: "CAST({expr} AS {type})"
+  aliases: ["cast"]
+  description: "将表达式转换为指定类型"
+  injection_use: "类型差异与报错注入"
+  equivalent:
+    mysql: "CAST"
+    mssql: "CAST"
+    postgresql: "CAST"
+
+- name: "TO_CHAR"
+  category: "convert"
+  dialect: "oracle"
+  signature: "TO_CHAR(expr)"
+  template: "TO_CHAR({expr})"
+  aliases: ["to_char"]
+  description: "转换为字符串，可带格式模型"
+  injection_use: "回显类型统一"
+  equivalent:
+    mysql: "CAST"
+    mssql: "CAST"
+    postgresql: "CAST"
+
+- name: "TO_NUMBER"
+  category: "convert"
+  dialect: "oracle"
+  signature: "TO_NUMBER(expr)"
+  template: "TO_NUMBER({expr})"
+  aliases: ["to_number"]
+  description: "将字符串转换为数字"
+  injection_use: "数值比较与长度探测"
+  equivalent:
+    mysql: "CAST"
+    mssql: "CAST"
+    postgresql: "CAST"
+
+- name: "TO_DATE"
+  category: "convert"
+  dialect: "oracle"
+  signature: "TO_DATE(expr, format)"
+  template: "TO_DATE({expr}, '{format}')"
+  aliases: ["to_date"]
+  description: "按格式将字符串转换为日期"
+  injection_use: "时间条件判断"
+  equivalent:
+    mysql: "CAST"
+    mssql: "CAST"
+    postgresql: "CAST"
+
+- name: "SYSDATE"
+  category: "datetime"
+  dialect: "oracle"
+  signature: "SYSDATE"
+  template: "SYSDATE"
+  aliases: ["sysdate"]
+  description: "返回当前数据库服务器时间"
+  injection_use: "时间条件判断"
+  equivalent:
+    mysql: "NOW"
+    mssql: "GETDATE"
+    postgresql: "NOW"
+
+- name: "CURRENT_TIMESTAMP"
+  category: "datetime"
+  dialect: "oracle"
+  signature: "CURRENT_TIMESTAMP"
+  template: "CURRENT_TIMESTAMP"
+  aliases: ["current_timestamp"]
+  description: "返回会话时区的当前时间戳"
+  injection_use: "时间条件判断"
+  equivalent:
+    mysql: "NOW"
+    mssql: "CURRENT_TIMESTAMP"
+    postgresql: "CURRENT_TIMESTAMP"
+
+- name: "V$VERSION"
+  category: "system"
+  dialect: "oracle"
+  signature: "SELECT banner FROM v$version"
+  template: "banner FROM v$version"
+  aliases: ["version", "v$version", "banner"]
+  description: "从 v$version 读取版本 banner"
+  injection_use: "版本指纹识别"
+  equivalent:
+    mysql: "@@VERSION"
+    mssql: "@@VERSION"
+    postgresql: "VERSION"
+
+- name: "USER"
+  category: "system"
+  dialect: "oracle"
+  signature: "USER"
+  template: "USER"
+  aliases: ["user", "current_user"]
+  description: "当前数据库用户名"
+  injection_use: "身份指纹探测"
+  equivalent:
+    mysql: "USER"
+    mssql: "SUSER_NAME"
+    postgresql: "CURRENT_USER"
+
+- name: "SYS_CONTEXT"
+  category: "system"
+  dialect: "oracle"
+  signature: "SYS_CONTEXT('USERENV', 'CURRENT_USER')"
+  template: "SYS_CONTEXT('USERENV', 'CURRENT_USER')"
+  aliases: ["sys_context", "session_user"]
+  description: "读取会话环境上下文"
+  injection_use: "身份与会话信息探测"
+  equivalent:
+    mysql: "USER"
+    mssql: "SUSER_NAME"
+    postgresql: "CURRENT_USER"
+
+- name: "DBMS_PIPE"
+  category: "delay"
+  dialect: "oracle"
+  signature: "DBMS_PIPE.RECEIVE_MESSAGE('pipe', seconds)"
+  template: "DBMS_PIPE.RECEIVE_MESSAGE('{pipe}', {seconds})"
+  aliases: ["dbms_pipe", "receive_message", "sleep"]
+  description: "从管道等待消息，可制造时间延迟"
+  injection_use: "时间盲注"
+  equivalent:
+    mysql: "SLEEP"
+    mssql: "WAITFOR DELAY"
+    postgresql: "PG_SLEEP"
+
+- name: "CTXSYS_DRITHSX_SN"
+  category: "error"
+  dialect: "oracle"
+  signature: "CTXSYS.DRITHSX.SN(1, (...))"
+  template: "CTXSYS.DRITHSX.SN(1, ({expr}))"
+  aliases: ["ctxsys", "drithsx"]
+  description: "Oracle Text 函数，异常信息可带出表达式"
+  injection_use: "报错注入"
+  equivalent:
+    mysql: "EXTRACTVALUE"
+    mssql: "CONVERT_INT"
+    postgresql: "CAST_INT"
+
+- name: "STANDARD_HASH"
+  category: "hash"
+  dialect: "oracle"
+  signature: "STANDARD_HASH(expr, alg)"
+  template: "STANDARD_HASH({expr}, '{alg}')"
+  aliases: ["standard_hash", "hash"]
+  description: "按指定算法计算哈希"
+  injection_use: "哈希比较盲注"
+  equivalent:
+    mysql: "SHA2"
+    mssql: "HASHBYTES"
+    postgresql: "DIGEST"
+
+- name: "REGEXP_LIKE"
+  category: "regex"
+  dialect: "oracle"
+  signature: "REGEXP_LIKE(expr, pattern)"
+  template: "REGEXP_LIKE({expr}, '{pattern}')"
+  aliases: ["regexp_like", "regexp"]
+  description: "正则匹配，返回布尔值"
+  injection_use: "正则条件盲注"
+  equivalent:
+    mysql: "REGEXP_LIKE"
+    mssql: "PATINDEX"
+    postgresql: "SIMILAR TO"
+
+- name: "JSON_VALUE"
+  category: "json"
+  dialect: "oracle"
+  signature: "JSON_VALUE(expr, path)"
+  template: "JSON_VALUE({expr}, '{path}')"
+  aliases: ["json_value", "json_extract"]
+  description: "提取 JSON 标量值"
+  injection_use: "JSON 数据提取"
+  equivalent:
+    mysql: "JSON_EXTRACT"
+    mssql: "JSON_VALUE"
+    postgresql: "JSONB_EXTRACT_PATH_TEXT"
+
+# ---------------------------------------------------------------------------
+# SQLite
+# ---------------------------------------------------------------------------
+- name: "CONCAT"
+  category: "string"
+  dialect: "sqlite"
+  signature: "a || b"
+  template: "({a} || {b})"
+  aliases: ["concat", "pipe"]
+  description: "SQLite 没有内置 CONCAT()，使用 || 连接字符串"
+  injection_use: "在回显位拼接多个表达式"
+  equivalent:
+    mysql: "CONCAT"
+    mssql: "CONCAT"
+    postgresql: "CONCAT"
+    oracle: "CONCAT"
+
+- name: "SUBSTR"
+  category: "string"
+  dialect: "sqlite"
+  signature: "SUBSTR(expr, start, length)"
+  template: "SUBSTR({expr}, {start}, {length})"
+  aliases: ["substr", "substring"]
+  description: "从指定位置截取子串，SUBSTRING 为别名"
+  injection_use: "逐字符提取数据"
+  equivalent:
+    mysql: "SUBSTRING"
+    mssql: "SUBSTRING"
+    postgresql: "SUBSTRING"
+    oracle: "SUBSTR"
+
+- name: "LENGTH"
+  category: "string"
+  dialect: "sqlite"
+  signature: "LENGTH(expr)"
+  template: "LENGTH({expr})"
+  aliases: ["length"]
+  description: "返回字符串或 BLOB 的长度"
+  injection_use: "长度条件盲注"
+  equivalent:
+    mysql: "LENGTH"
+    mssql: "LEN"
+    postgresql: "LENGTH"
+    oracle: "LENGTH"
+
+- name: "GROUP_CONCAT"
+  category: "aggregate"
+  dialect: "sqlite"
+  signature: "GROUP_CONCAT(expr, separator)"
+  template: "GROUP_CONCAT({expr}, '{sep}')"
+  aliases: ["group_concat", "gconcat"]
+  description: "将多行值聚合为一个字符串，可指定分隔符"
+  injection_use: "UNION 回显多行合并"
+  equivalent:
+    mysql: "GROUP_CONCAT"
+    mssql: "STRING_AGG"
+    postgresql: "STRING_AGG"
+    oracle: "LISTAGG"
+
+- name: "IFNULL"
+  category: "conditional"
+  dialect: "sqlite"
+  signature: "IFNULL(expr, fallback)"
+  template: "IFNULL({expr}, {fallback})"
+  aliases: ["ifnull", "isnull"]
+  description: "expr 为 NULL 时返回 fallback"
+  injection_use: "避免 NULL 干扰回显"
+  equivalent:
+    mysql: "IFNULL"
+    mssql: "ISNULL"
+    postgresql: "COALESCE"
+    oracle: "NVL"
+
+- name: "COALESCE"
+  category: "conditional"
+  dialect: "sqlite"
+  signature: "COALESCE(expr, fallback, ...)"
+  template: "COALESCE({expr}, {fallback})"
+  aliases: ["coalesce"]
+  description: "返回第一个非 NULL 表达式"
+  injection_use: "跨方言的空值兜底"
+  equivalent:
+    mysql: "COALESCE"
+    mssql: "COALESCE"
+    postgresql: "COALESCE"
+    oracle: "COALESCE"
+
+- name: "IIF"
+  category: "conditional"
+  dialect: "sqlite"
+  signature: "IIF(cond, a, b)"
+  template: "IIF({cond}, {a}, {b})"
+  aliases: ["iif"]
+  description: "SQLite 3.32+ 的条件函数：条件为真返回 a，否则返回 b"
+  injection_use: "条件盲注与分支回显"
+  equivalent:
+    mysql: "IF"
+    mssql: "IIF"
+    postgresql: "CASE"
+    oracle: "DECODE"
+
+- name: "CASE"
+  category: "conditional"
+  dialect: "sqlite"
+  signature: "CASE WHEN cond THEN a ELSE b END"
+  template: "CASE WHEN {cond} THEN {a} ELSE {b} END"
+  aliases: ["case"]
+  description: "标准 SQL 条件表达式，各数据库通用"
+  injection_use: "没有专有函数时的条件判断"
+  equivalent:
+    mysql: "CASE"
+    mssql: "CASE"
+    postgresql: "CASE"
+    oracle: "CASE"
+
+- name: "CAST"
+  category: "convert"
+  dialect: "sqlite"
+  signature: "CAST(expr AS type)"
+  template: "CAST({expr} AS {type})"
+  aliases: ["cast"]
+  description: "将表达式转换为指定类型"
+  injection_use: "类型差异与列值比较"
+  equivalent:
+    mysql: "CAST"
+    mssql: "CAST"
+    postgresql: "CAST"
+    oracle: "CAST"
+
+- name: "DATETIME"
+  category: "datetime"
+  dialect: "sqlite"
+  signature: "datetime('now')"
+  template: "datetime('now')"
+  aliases: ["datetime", "now"]
+  description: "返回当前 UTC 日期时间"
+  injection_use: "时间条件判断"
+  equivalent:
+    mysql: "NOW"
+    mssql: "GETDATE"
+    postgresql: "NOW"
+    oracle: "SYSDATE"
+
+- name: "CURRENT_TIMESTAMP"
+  category: "datetime"
+  dialect: "sqlite"
+  signature: "CURRENT_TIMESTAMP"
+  template: "CURRENT_TIMESTAMP"
+  aliases: ["current_timestamp"]
+  description: "标准 SQL 当前时间戳"
+  injection_use: "时间条件判断"
+  equivalent:
+    mysql: "NOW"
+    mssql: "CURRENT_TIMESTAMP"
+    postgresql: "CURRENT_TIMESTAMP"
+    oracle: "CURRENT_TIMESTAMP"
+
+- name: "SQLITE_VERSION"
+  category: "system"
+  dialect: "sqlite"
+  signature: "sqlite_version()"
+  template: "sqlite_version()"
+  aliases: ["sqlite_version", "version", "@@version"]
+  description: "SQLite 版本字符串"
+  injection_use: "版本指纹识别"
+  equivalent:
+    mysql: "@@VERSION"
+    mssql: "@@VERSION"
+    postgresql: "VERSION"
+    oracle: "V$VERSION"
+
+- name: "SQLITE_SOURCE_ID"
+  category: "system"
+  dialect: "sqlite"
+  signature: "sqlite_source_id()"
+  template: "sqlite_source_id()"
+  aliases: ["sqlite_source_id", "source_id"]
+  description: "SQLite 源码版本标识字符串"
+  injection_use: "版本/构建指纹识别"
+  equivalent:
+    mysql: "@@VERSION"
+    mssql: "@@VERSION"
+    postgresql: "VERSION"
+    oracle: "V$VERSION"
+
+- name: "RANDOMBLOB"
+  category: "delay"
+  dialect: "sqlite"
+  signature: "randomblob(size) — 重负载延时"
+  template: "randomblob({size})"
+  aliases: ["randomblob", "heavy_query", "sleep"]
+  description: "生成 N 字节随机 BLOB；大参数可作重负载时间盲注，SQLite 无内置 SLEEP"
+  injection_use: "时间盲注（重负载查询，耗时随环境变化）"
+  equivalent:
+    mysql: "BENCHMARK"
+    mssql: "WAITFOR"
+    postgresql: "PG_SLEEP"
+    oracle: "DBMS_PIPE"
+
+- name: "JSON_EXTRACT"
+  category: "error"
+  dialect: "sqlite"
+  signature: "JSON_EXTRACT(expr, path)"
+  template: "JSON_EXTRACT(({expr}), '$[')"
+  aliases: ["json_extract", "json_error"]
+  description: "非法 JSON 路径在部分 SQLite 版本报错；报错内容与回显不稳定"
+  injection_use: "JSON/报错探测（需按目标版本验证）"
+  equivalent:
+    mysql: "JSON_EXTRACT"
+    mssql: "JSON_VALUE"
+    postgresql: "JSONB_EXTRACT_PATH_TEXT"
+    oracle: "JSON_VALUE"
+
+- name: "JSON_GROUP_ARRAY"
+  category: "json"
+  dialect: "sqlite"
+  signature: "JSON_GROUP_ARRAY(expr)"
+  template: "JSON_GROUP_ARRAY({expr})"
+  aliases: ["json_group_array", "json_array"]
+  description: "将多行聚合为 JSON 数组字符串"
+  injection_use: "JSON 数据聚合提取"
+  equivalent:
+    mysql: "JSON_EXTRACT"
+    mssql: "JSON_QUERY"
+    postgresql: "JSONB_EXTRACT_PATH_TEXT"
+    oracle: "JSON_QUERY"
+
+- name: "LIKE"
+  category: "regex"
+  dialect: "sqlite"
+  signature: "expr LIKE pattern"
+  template: "{expr} LIKE '{pattern}'"
+  aliases: ["like", "glob_like"]
+  description: "SQL 通配符匹配：% 匹配任意长度，_ 匹配单字符"
+  injection_use: "通配符条件盲注"
+  equivalent:
+    mysql: "REGEXP_LIKE"
+    mssql: "PATINDEX"
+    postgresql: "SIMILAR TO"
+    oracle: "REGEXP_LIKE"
+
+- name: "GLOB"
+  category: "regex"
+  dialect: "sqlite"
+  signature: "expr GLOB pattern"
+  template: "{expr} GLOB '{pattern}'"
+  aliases: ["glob"]
+  description: "Unix 通配符匹配（*、?、[]），区分大小写"
+  injection_use: "通配符/正则条件盲注"
+  equivalent:
+    mysql: "REGEXP_LIKE"
+    mssql: "PATINDEX"
+    postgresql: "SIMILAR TO"
+    oracle: "REGEXP_LIKE"
+
+- name: "HEX_ENCODE"
+  category: "hash"
+  dialect: "sqlite"
+  signature: "HEX(expr)"
+  template: "HEX({expr})"
+  aliases: ["hex", "hex_encode", "to_hex"]
+  description: "十六进制编码（不是密码学哈希），SQLite 无内置 MD5/SHA"
+  injection_use: "编码转换与回显比对"
+  equivalent:
+    mysql: "HEX"
+    mssql: "CONVERT"
+    postgresql: "ENCODE"
+    oracle: "RAWTOHEX"

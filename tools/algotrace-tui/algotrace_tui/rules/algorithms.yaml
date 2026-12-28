@@ -1,0 +1,132 @@
+# Algorithm fingerprint catalogue.  The matching code lives in
+# algos/fingerprints.py; this file is the user-visible registry (names,
+# invertibility, priority, 变体检测项) and lets a user disable a fingerprint.
+version: 1
+algorithms:
+  - name: xor_single_byte
+    display_name: 单字节 XOR 循环
+    match_names: [xor_single_byte, XOR]
+    category: xor
+    invertible: "yes"
+    priority: 10
+    variant_checks: [密钥立即数, 是否存在第二轮]
+    notes: 逐字节 XOR 立即数；自逆
+  - name: xor_multi_byte
+    display_name: 多字节/重复密钥 XOR
+    match_names: [xor_multi_byte, XOR]
+    category: xor
+    invertible: "yes"
+    priority: 11
+    variant_checks: [密钥表长度, 密钥周期]
+  - name: TEA
+    display_name: TEA
+    match_names: [TEA]
+    category: block_cipher
+    invertible: "yes"
+    priority: 20
+    variant_checks: [轮数, delta, 密钥长度]
+  - name: XTEA
+    display_name: XTEA
+    match_names: [XTEA]
+    category: block_cipher
+    invertible: "yes"
+    priority: 21
+    variant_checks: [轮数, delta, 密钥索引方式]
+  - name: XXTEA
+    display_name: XXTEA
+    match_names: [XXTEA]
+    category: block_cipher
+    invertible: "yes"
+    priority: 22
+    variant_checks: [轮数 6+52/n, 块长]
+  - name: AES_ECB
+    display_name: AES-ECB
+    match_names: [AES, AES_ECB]
+    category: block_cipher
+    invertible: "yes"
+    priority: 30
+    variant_checks: [轮数, S-Box 变体, 密钥长度]
+  - name: AES_CBC
+    display_name: AES-CBC
+    match_names: [AES_CBC]
+    category: block_cipher
+    invertible: "yes"
+    priority: 31
+    variant_checks: [轮数, S-Box 变体, IV, padding]
+  - name: RC4
+    display_name: RC4
+    match_names: [RC4]
+    category: stream_cipher
+    invertible: "yes"
+    priority: 40
+    variant_checks: [KSA 初始化为 0..255, key 周期]
+  - name: DES
+    display_name: DES
+    match_names: [DES]
+    category: block_cipher
+    invertible: "yes"
+    priority: 50
+    variant_checks: [IP/FP 表, S-Box, 轮数]
+  - name: SM4
+    display_name: SM4
+    match_names: [SM4]
+    category: block_cipher
+    invertible: "yes"
+    priority: 51
+    variant_checks: [S-Box 变体, 32 轮, FK/CK]
+  - name: base64
+    display_name: Base64
+    match_names: [base64, Base64]
+    category: encoding
+    invertible: "yes"
+    priority: 60
+    variant_checks: [字母表差异, padding 策略]
+  - name: CRC32
+    display_name: CRC32
+    match_names: [CRC32]
+    category: hash
+    invertible: "no"
+    priority: 70
+    variant_checks: [多项式, 初值, 异或输出]
+  - name: MD5
+    display_name: MD5
+    match_names: [MD5]
+    category: hash
+    invertible: "no"
+    priority: 71
+    variant_checks: [IV, T 常量, 轮数]
+  - name: SHA1
+    display_name: SHA-1
+    match_names: [SHA1, SHA-1]
+    category: hash
+    invertible: "no"
+    priority: 72
+    variant_checks: [IV, K 常量, 轮数]
+  - name: SHA256
+    display_name: SHA-256
+    match_names: [SHA256, SHA-256]
+    category: hash
+    invertible: "no"
+    priority: 73
+    variant_checks: [IV, K 常量]
+  - name: Feistel
+    display_name: Feistel 轮
+    match_names: [Feistel]
+    category: structure
+    invertible: "yes"
+    priority: 80
+    variant_checks: [轮数, F 函数, 交换顺序]
+  - name: ARX
+    display_name: ARX 轮
+    match_names: [ARX]
+    category: structure
+    invertible: partial
+    priority: 90
+    variant_checks: [轮数, 加/旋转/异或顺序]
+  - name: XOR
+    display_name: 自定义 XOR
+    match_names: [XOR]
+    category: xor
+    invertible: "yes"
+    priority: 100
+    variant_checks: []

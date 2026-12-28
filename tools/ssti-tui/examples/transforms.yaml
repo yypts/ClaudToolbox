@@ -1,0 +1,43 @@
+# 示例：把本文件复制到 <项目>/presets/transforms.yaml 或 ~/.ssti-tui/transforms.yaml
+# 重启 ssti-tui 后，技术会出现在“绕过技术”与“推荐技术”中。
+transforms:
+  - id: example-wrap-brackets
+    name: 示例：方括号包裹
+    category: F · 自定义
+    description: 用双方括号包裹当前表达式，演示声明式 wrap 操作。
+    applicable_when: 需要在外层添加一对可识别的分隔符时
+    engine_scope: ["*"]
+    context_scope: ["*"]
+    tags: [underscore_filtered]
+    op: wrap
+    prefix: "[["
+    suffix: "]]"
+    example: "{{7*7}} → [[{{7*7}}]]"
+    risk_note: 示例技术仅用于演示自定义预设加载；不保证目标引擎接受方括号包装。
+
+  - id: example-raw-tag-wrap
+    name: 示例：添加原始块包裹
+    category: F · 自定义
+    description: 用 Jinja/Twig 的 raw/endraw 标签包裹输入，演示声明式 wrap。
+    applicable_when: 需要观察 raw 标签过滤或空白处理时
+    engine_scope: [jinja, twig]
+    context_scope: [html, template_inheritance]
+    tags: [double_brace_filtered]
+    op: wrap
+    prefix: "{% raw %}"
+    suffix: "{% endraw %}"
+    example: "{{7*7}} → {% raw %}{{7*7}}{% endraw %}"
+    risk_note: raw 会阻止求值，属探针而非等价变形；请仅在授权环境验证。
+
+  - id: example-replace-popen-spacing
+    name: 示例：函数名与括号间加空格
+    category: F · 自定义
+    description: 把 popen( 替换为 popen (，演示声明式 replace 操作。
+    applicable_when: 目标解析器容忍函数调用括号前的空白时
+    engine_scope: [jinja, tornado, mako]
+    context_scope: ["*"]
+    op: replace
+    old: "popen("
+    new: "popen ("
+    example: "os.popen('{CMD}') → os.popen ('{CMD}')"
+    risk_note: 函数名与括号间空格在 Python 中合法，但其他语言/引擎未必；{CMD} 仍由用户替换。

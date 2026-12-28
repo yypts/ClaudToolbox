@@ -1,0 +1,138 @@
+format: dotnet
+templates:
+  - id: dotnet-typeconfusedelegate
+    name: TypeConfuseDelegate
+    category: skeleton
+    framework: .NET Framework / BinaryFormatter
+    version: "依赖 .NET Framework 版本与可用程序集；由 ysoserial.net 生成"
+    magic: [OnDeserialization, comparer.Compare]
+    placeholders: ["{COMMAND}"]
+    refs:
+      - "https://github.com/pwntester/ysoserial.net"
+    description: SortedSet 比较器在反序列化时被调用；ysoserial.net 的 TypeConfuseDelegate 通过委托/比较器组合触发。
+      本工具不构造 BinaryFormatter 对象记录，仅给出结构骨架。
+    notes: 需用 ysoserial.net 生成实际载荷并粘贴 Base64；本骨架不可直接生成。
+    root: obj1
+    blocks:
+      - id: obj1
+        class: "System.Collections.Generic.SortedSet`1"
+        format_specific:
+          mode: skeleton
+          base_payload_base64: ""
+          replacements:
+            "{CMD}": "{COMMAND}"
+        props:
+          - name: Count
+            kind: int
+            java_type: I
+            value: 0
+          - name: Comparer
+            kind: string
+            value: "ComparisonComparer<Delegate>"
+
+  - id: dotnet-objectdataprovider
+    name: ObjectDataProvider
+    category: skeleton
+    framework: WPF / .NET Framework
+    version: "需要 WPF 程序集（PresentationFramework）；具体版本相关"
+    magic: [OnDeserialized, MethodParameters, ConstructorParameters]
+    placeholders: ["{METHOD}", "{TYPE}", "{COMMAND}"]
+    refs:
+      - "https://github.com/pwntester/ysoserial.net"
+    description: >-
+      ObjectDataProvider 在反序列化后可通过 MethodName/MethodParameters 调用方法；
+      常与 ExpandedWrapper 等类型混淆组件组合。本工具只作骨架，不内嵌实现。
+    notes: 需要 WPF 环境与匹配的 .NET Framework；由 ysoserial.net 生成实际载荷。
+    root: obj1
+    blocks:
+      - id: obj1
+        class: "System.Windows.Data.ObjectDataProvider"
+        format_specific:
+          mode: skeleton
+          base_payload_base64: ""
+          replacements:
+            "{CMD}": "{COMMAND}"
+        props:
+          - name: MethodName
+            kind: string
+            value: "{METHOD}"
+          - name: ObjectType
+            kind: string
+            value: "{TYPE}"
+          - name: MethodParameters
+            kind: array
+            value: ["{COMMAND}"]
+
+  - id: dotnet-textformattingrunproperties
+    name: TextFormattingRunProperties
+    category: skeleton
+    framework: .NET Framework
+    version: "历史 ysoserial.net 链；依赖特定程序集/版本"
+    magic: [OnDeserialized, GetObjectData]
+    placeholders: ["{COMMAND}"]
+    refs:
+      - "https://github.com/pwntester/ysoserial.net"
+    description: 历史 .NET 反序列化链之一，常与 XAML/ObjectDataProvider 等组件组合；仅作结构学习。
+    notes: 本工具不包含实现与程序集；请使用 ysoserial.net 生成。
+    root: obj1
+    blocks:
+      - id: obj1
+        class: "System.Windows.Data.ObjectDataProvider"
+        format_specific:
+          mode: skeleton
+          base_payload_base64: ""
+          replacements: {}
+        props:
+          - name: MethodName
+            kind: string
+            value: "{COMMAND}"
+
+  - id: dotnet-windowsidentity
+    name: WindowsIdentity
+    category: skeleton
+    framework: .NET Framework / Windows
+    version: "历史 WindowsIdentity 链；仅特定 .NET Framework/Windows 环境"
+    magic: [IDeserializationCallback.OnDeserialization]
+    placeholders: ["{COMMAND}"]
+    refs:
+      - "https://github.com/pwntester/ysoserial.net"
+    description: WindowsIdentity 实现 IDeserializationCallback，历史上曾被用于反序列化链研究；不是所有版本都适用。
+    notes: 仅作骨架；实际载荷由 ysoserial.net 生成，需目标为 Windows/.NET Framework。
+    root: obj1
+    blocks:
+      - id: obj1
+        class: "System.Security.Principal.WindowsIdentity"
+        format_specific:
+          mode: skeleton
+          base_payload_base64: ""
+          replacements:
+            "{CMD}": "{COMMAND}"
+        props:
+          - name: SystemName
+            kind: string
+            value: "."
+
+  - id: dotnet-activitysurrogateselector
+    name: ActivitySurrogateSelector
+    category: skeleton
+    framework: .NET Framework / Workflow
+    version: "历史链；依赖 System.WorkflowServices 等程序集"
+    magic: [OnDeserialized, GetObjectData]
+    placeholders: ["{COMMAND}"]
+    refs:
+      - "https://github.com/pwntester/ysoserial.net"
+    description: ActivitySurrogateSelector 是 ysoserial.net 中的历史链组件；不同 .NET 版本与程序集可用性差异很大。
+    notes: 仅作骨架，不保证在新版 .NET 上可用；实际载荷由 ysoserial.net 生成。
+    root: obj1
+    blocks:
+      - id: obj1
+        class: "System.Workflow.ComponentModel.Serialization.ActivitySurrogateSelector"
+        format_specific:
+          mode: skeleton
+          base_payload_base64: ""
+          replacements:
+            "{CMD}": "{COMMAND}"
+        props:
+          - name: DefaultSurrogate
+            kind: string
+            value: "{COMMAND}"

@@ -1,0 +1,8 @@
+include README.md
+include LICENSE
+include pyproject.toml
+recursive-include audit_tui/rules *.yaml
+recursive-include examples *
+recursive-include packaging *
+recursive-include scripts *
+recursive-include tests *.py
