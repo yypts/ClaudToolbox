@@ -163,18 +163,6 @@ flatpak run org.claudtool.ClaudToolbox
 > 部分发行版上 Qt 6 的 xcb 平台插件需要 `xcb-util-cursor`；若 X11 下无法启动，
 > 可改用 Wayland 会话或确保运行时包含 `libxcb-cursor.so.0`。
 
-## 上传到 GitHub
-
-仓库已在本地初始化 git 并完成首次提交。上传步骤：
-
-```bash
-# 1. 在 GitHub 新建空仓库（不要勾选 README / .gitignore / License）
-# 2. 关联远程并推送
-git remote add origin https://github.com/<你的用户名>/ClaudToolbox.git
-git branch -M main
-git push -u origin main
-```
-
 
 ## 免责声明
 
