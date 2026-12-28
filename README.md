@@ -133,14 +133,15 @@ cd tools/heap-tui && PYTHONPATH=. ../../.venv/bin/python -m pytest
   `/app/lib/claud-toolbox/site-packages`，
   安装启动器、15 个工具源码、`_qtlibs`、图标、desktop 文件与 AppStream 元数据。
 - `packaging/build-flatpak.sh`：自动添加 flathub、安装运行库/SDK、构建并安装到 `--user`。
-- 沙箱权限：Wayland/X11 显示、共享内存、GPU（`--device=dri`）、家目录文件访问，
-  以及 `--share=network`（仅 `ManualSQLi` 手动发送已授权请求需要）。
+- 沙箱权限：Wayland/X11 显示、共享内存、GPU（`--device=dri`）、`--share=network`
+  （仅 `ManualSQLi` 手动发送已授权请求需要）；**不开放 `--filesystem=home`**，
+  无法直接访问宿主机用户主目录，选择外部输入文件依赖 XDG desktop portal 文件选择器，
+  或先将文件复制到应用自己的目录中。
 - **数据持久化**：`packaging/claud-toolbox` 启动脚本把所有工具产生的配置、缓存、会话、
   预设和默认导出文件统一持久化在 Flatpak 应用目录：
   - `~/.var/app/org.claudtool.ClaudToolbox/home/`：工具使用的 `HOME`（如 `home/.recon-tui/`、
     `home/.manualsqi/`、`home/.algotrace-tui/`、`home/.taint-tui/`、`home/.audit-tui/`、
-    `home/.bash-evasiv-tui/` 以及各工具预设目录），并创建 `Desktop/Documents/Downloads/...`
-    与 `real-home` 符号链接方便访问真实主目录文件；
+    `home/.bash-evasiv-tui/` 以及各工具预设目录，输入文件也可临时放到此处）；
   - `~/.var/app/org.claudtool.ClaudToolbox/exports/`：`recon`、`upload`、`deser` 等
     导出对话框相对路径的默认目录（`CLAUD_TOOLBOX_EXPORT_DIR`）；
   - `~/.var/app/org.claudtool.ClaudToolbox/{config,data,cache,state}/`：`XDG_*` 目录，

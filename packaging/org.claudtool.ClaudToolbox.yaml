@@ -21,9 +21,9 @@ finish-args:
   - --socket=fallback-x11
   - --socket=wayland
   - --device=dri
-  # Allow selecting binaries / memory images outside the sandbox home via the
-  # regular file picker and opening the bundled tools directory.
-  - --filesystem=home
+  # No --filesystem=home: host home is not exposed. Generated files persist
+  # only under ~/.var/app/org.claudtool.ClaudToolbox/; picking external input
+  # files relies on the XDG desktop portal file chooser.
 
 modules:
   - name: python-deps

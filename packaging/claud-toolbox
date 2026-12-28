@@ -40,17 +40,6 @@ mkdir -p \
     "$APP_HOME/.deser-tui/templates" \
     "$APP_HOME/vol3-tui-exports"
 
-# Convenience links inside the sandbox HOME so file dialogs can still reach
-# the real user folders (read/write via --filesystem=home).
-for name in Desktop Documents Downloads Pictures Music Videos; do
-    if [ -d "$REAL_HOME/$name" ] && [ ! -e "$APP_HOME/$name" ]; then
-        ln -s "$REAL_HOME/$name" "$APP_HOME/$name" 2>/dev/null || true
-    fi
-done
-if [ ! -e "$APP_HOME/real-home" ]; then
-    ln -s "$REAL_HOME" "$APP_HOME/real-home" 2>/dev/null || true
-fi
-
 export HOME="$APP_HOME"
 export XDG_CONFIG_HOME="$APP_ROOT/config"
 export XDG_DATA_HOME="$APP_ROOT/data"
@@ -59,7 +48,6 @@ export XDG_STATE_HOME="$APP_ROOT/state"
 
 # Persistent default directories used by the tools.
 export CLAUD_TOOLBOX_EXPORT_DIR="$APP_ROOT/exports"
-export CLAUD_TOOLBOX_REAL_HOME="$REAL_HOME"
 export VOL3_TUI_EXPORT_DIR="$APP_HOME/vol3-tui-exports"
 export ALGOTRACE_TUI_HOME="$APP_HOME/.algotrace-tui"
 export TAINT_TUI_HOME="$APP_HOME/.taint-tui"
