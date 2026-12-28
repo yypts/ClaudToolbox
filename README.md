@@ -175,12 +175,6 @@ git branch -M main
 git push -u origin main
 ```
 
-推送前建议把以下占位符替换为你的信息：
-
-- `packaging/org.claudtool.ClaudToolbox.metainfo.xml` 中的
-  `https://github.com/your-name/ClaudToolbox` 链接；
-- 如需更改 Flatpak 应用 ID（`org.claudtool.ClaudToolbox`），同步修改
-  manifest、desktop、metainfo、图标文件名、`toolbox/__init__.py` 与 `toolbox/cli.py` 中的路径。
 
 ## 免责声明
 
