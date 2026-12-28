@@ -127,14 +127,51 @@ def _ensure_qapp() -> QApplication:
         pass
     app = QApplication(sys.argv[:1] or ["vol3-tui"])
     app.setStyle("Fusion")
+    from PySide6.QtGui import QColor, QPalette
+
+    palette = app.palette()
+    for role, color in (
+        (QPalette.ColorRole.Window, BG),
+        (QPalette.ColorRole.WindowText, TEXT),
+        (QPalette.ColorRole.Base, BG),
+        (QPalette.ColorRole.AlternateBase, PANEL),
+        (QPalette.ColorRole.ToolTipBase, CARD),
+        (QPalette.ColorRole.ToolTipText, TEXT),
+        (QPalette.ColorRole.Text, TEXT),
+        (QPalette.ColorRole.Button, PANEL),
+        (QPalette.ColorRole.ButtonText, TEXT),
+        (QPalette.ColorRole.BrightText, ERR),
+        (QPalette.ColorRole.Link, ACCENT),
+        (QPalette.ColorRole.Highlight, "#1d4ed8"),
+        (QPalette.ColorRole.HighlightedText, "#ffffff"),
+        (QPalette.ColorRole.PlaceholderText, MUTED),
+        (QPalette.ColorRole.Dark, BG),
+        (QPalette.ColorRole.Light, "#334155"),
+        (QPalette.ColorRole.Mid, "#22304a"),
+        (QPalette.ColorRole.Midlight, PANEL),
+        (QPalette.ColorRole.Shadow, "#020617"),
+    ):
+        palette.setColor(role, QColor(color))
+    for role in (
+        QPalette.ColorRole.Text,
+        QPalette.ColorRole.WindowText,
+        QPalette.ColorRole.ButtonText,
+        QPalette.ColorRole.PlaceholderText,
+    ):
+        palette.setColor(QPalette.ColorGroup.Disabled, role, QColor("#64748b"))
+    app.setPalette(palette)
     return app
 
 
 def _stylesheet(font_pt: float) -> str:
     return f"""
     QMainWindow, QDialog {{ background: {BG}; }}
-    QWidget {{ color: {TEXT}; font-size: {font_pt:.1f}pt; }}
+    QWidget {{ color: {TEXT}; font-size: {font_pt:.1f}pt; background: transparent; }}
     QToolTip {{ background: {CARD}; color: {TEXT}; border: 1px solid #334155; padding: 4px; }}
+    QMenuBar, QMenu, QStatusBar {{ background: {PANEL}; color: {TEXT}; }}
+    QStatusBar::item {{ border: none; }}
+    QMenu::item:selected {{ background: #1d4ed8; color: #ffffff; }}
+    QMenu::separator {{ height: 1px; background: #22304a; margin: 4px 8px; }}
     QFrame#panel {{ background: {PANEL}; border: 1px solid #22304a; border-radius: 8px; }}
     QFrame#detailsPanel {{ background: {PANEL}; border: 1px solid #22304a; border-radius: 6px; }}
     QGroupBox {{ border: 1px solid #2b3b57; border-radius: 6px; margin-top: 12px; padding-top: 10px; }}
@@ -166,13 +203,16 @@ def _stylesheet(font_pt: float) -> str:
     QTableWidget::item {{ padding: 3px 6px; }}
     QTableWidget::item:selected {{ background: #1d4ed8; color: #ffffff; }}
     QHeaderView::section {{ background: {CARD}; color: {ACCENT}; border: 1px solid #22304a; padding: 5px; font-weight: bold; }}
-    QTabWidget::pane {{ border: 1px solid #22304a; border-radius: 6px; top: -1px; }}
+    QTabWidget::pane {{ border: 1px solid #22304a; border-radius: 6px; top: -1px; background: {PANEL}; }}
     QTabBar::tab {{ background: {CARD}; padding: 5px 14px; border: 1px solid #22304a; border-bottom: none; border-top-left-radius: 5px; border-top-right-radius: 5px; }}
     QTabBar::tab:selected {{ background: #1d4ed8; color: #ffffff; }}
     QTabBar::tab:hover {{ background: #1e293b; }}
     QProgressBar {{ background: {CARD}; border: 1px solid #2b3b57; border-radius: 5px; text-align: center; height: 18px; }}
     QProgressBar::chunk {{ background: #2563eb; border-radius: 4px; }}
     QScrollArea {{ border: none; background: transparent; }}
+    QScrollArea > QWidget > QWidget {{ background: transparent; }}
+    QAbstractScrollArea::corner {{ background: {PANEL}; }}
+    QTableCornerButton::section {{ background: {CARD}; border: 1px solid #22304a; }}
     QScrollBar:vertical {{ background: {PANEL}; width: 10px; margin: 0; }}
     QScrollBar::handle:vertical {{ background: #334155; border-radius: 5px; min-height: 24px; }}
     QScrollBar::handle:vertical:hover {{ background: #475569; }}
